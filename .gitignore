@@ -1,0 +1,11 @@
+# 本地实施过程脚本（含本机路径与环境信息，不纳入版本管理）
+scripts/import-bookmarks.py
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 编辑器 / 系统临时文件
+.DS_Store
+Thumbs.db
+*.swp

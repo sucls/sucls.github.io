@@ -1,0 +1,228 @@
+name: Sync Projects from GitHub
+
+# 定时抓取账号下的公开仓库 + README，生成 data/projects.json 并回写
+# 同时把网站部署到 GitHub Pages
+
+on:
+  schedule:
+    # 每天 UTC 02:00（北京时间 10:00）自动同步
+    - cron: '0 2 * * *'
+  workflow_dispatch:   # 允许在 Actions 页面手动触发
+  push:
+    branches: [main]   # 代码推送时也触发
+
+permissions:
+  contents: write      # 需要写权限回写 projects.json
+
+jobs:
+  sync-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch repos and generate projects.json
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_USER: sucls
+          EXCLUDE: sucls.github.io
+          # 只展示白名单中的项目；留空则展示全部（排除 EXCLUDE）
+          WHITELIST: data-manager,web-manager,portico
+        run: |
+          python3 << 'PYEOF'
+          import json, os, re, urllib.request, base64
+
+          user = os.environ['GH_USER']
+          token = os.environ['GH_TOKEN']
+          exclude = set(x.strip() for x in os.environ['EXCLUDE'].split(',') if x.strip())
+          whitelist = set(x.strip() for x in os.environ.get('WHITELIST', '').split(',') if x.strip())
+
+          headers = {
+              'Authorization': f'Bearer {token}',
+              'Accept': 'application/vnd.github+json',
+              'User-Agent': 'liora-sync'
+          }
+
+          def api(url):
+              req = urllib.request.Request(url, headers=headers)
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return json.loads(r.read().decode())
+
+          # 无 .liora/ 目录时的简化推断规则
+          CATEGORY_RULES = [
+              ('身份安全', ('oauth2', 'oidc', 'sso', 'security', 'auth', 'jwt')),
+              ('AI 与智能体', ('ai', 'llm', 'mcp', 'agent', 'prompt')),
+              ('前端工程', ('svelte', 'vue', 'react', 'frontend', 'css', 'tailwind', 'vite', 'admin', 'ui')),
+              ('数据库与搜索', ('database', 'elasticsearch', 'redis', 'mongodb', 'sql', 'search')),
+              ('系统与运维', ('devops', 'docker', 'kubernetes', 'nginx', 'deploy', 'ci')),
+              ('后端架构', ('spring', 'microservice', 'java', 'python', 'go', 'rust', 'api', 'backend')),
+          ]
+          SKIP_HEADS = {'快速开始', '工程结构', '文档', '已知约束', '目录结构', '特性', '能力概览'}
+
+          def infer_category(name, topics, language):
+              text = ' '.join([name] + list(topics or []) + [language or '']).lower()
+              for category, keywords in CATEGORY_RULES:
+                  if any(k in text for k in keywords):
+                      return category
+              return '其他项目'
+
+          def infer_highlights(readme_text):
+              heads = re.findall(r'^#{2,3}\s+(.+?)\s*$', readme_text or '', re.M)
+              out = []
+              for h in heads:
+                  clean = re.sub(r'[`*_]', '', h).strip()
+                  if clean and clean not in SKIP_HEADS and clean not in out:
+                      out.append(clean)
+                  if len(out) >= 5:
+                      break
+              return out
+
+          def infer_stack(topics, language):
+              stack = list(topics or [])
+              if language and language not in stack:
+                  stack.insert(0, language)
+              return stack[:8]
+
+          def infer_screenshot(readme_text):
+              m = re.search(r'!\[[^\]]*\]\((https?://[^)\s]+)\)', readme_text or '')
+              return m.group(1) if m else ''
+
+          # 拉取所有公开仓库（分页）
+          repos = []
+          page = 1
+          while True:
+              data = api(f'https://api.github.com/users/{user}/repos?per_page=100&page={page}&sort=updated')
+              if not data:
+                  break
+              repos.extend(data)
+              if len(data) < 100:
+                  break
+              page += 1
+
+          projects = []
+          for repo in repos:
+              name = repo['name']
+              if name in exclude or repo.get('fork'):
+                  continue
+              if whitelist and name not in whitelist:
+                  continue
+              branch = repo.get('default_branch', 'main')
+
+              # 抓取 .liora/meta.json（项目自描述，优先使用）
+              meta = {}
+              simplified = True
+              try:
+                  content = api(f'https://api.github.com/repos/{user}/{name}/contents/.liora/meta.json?ref={branch}')
+                  if content.get('encoding') == 'base64':
+                      meta = json.loads(base64.b64decode(content['content']).decode('utf-8', errors='ignore'))
+                      simplified = False
+              except Exception:
+                  pass
+
+              def fetch_text(path):
+                  try:
+                      content = api(f'https://api.github.com/repos/{user}/{name}/contents/{path}?ref={branch}')
+                      if content.get('encoding') == 'base64':
+                          return base64.b64decode(content['content']).decode('utf-8', errors='ignore')
+                  except Exception:
+                      pass
+                  return ''
+
+              # README：.liora/README.md 可选覆盖，否则用仓库根 README
+              readme = fetch_text('.liora/README.md')
+              if not readme:
+                  for filename in ['README.md', 'README.MD', 'readme.md', 'README.rst', 'README']:
+                      readme = fetch_text(filename)
+                      if readme:
+                          break
+
+              # 截图：优先 .liora/ 与 .liora/screenshots/，兼容旧文档目录
+              images = []
+              for folder in ['.liora/screenshots', '.liora', 'docs/screenshots', 'screenshots', 'shots', 'docs/images']:
+                  try:
+                      files = api(f'https://api.github.com/repos/{user}/{name}/contents/{folder}?ref={branch}')
+                      for f in files:
+                          lower = f['name'].lower()
+                          if f.get('type') == 'file' and lower.endswith(('.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif')):
+                              images.append({
+                                  'file': f['name'],
+                                  'url': f.get('raw_url', ''),
+                                  'caption': ''
+                              })
+                  except Exception:
+                      continue
+              captions = {s.get('file'): s.get('caption', '') for s in meta.get('screenshots', []) if isinstance(s, dict)}
+              for img in images:
+                  img['caption'] = captions.get(img['file'], '')
+              # 无 .liora/ 时尽可能从 README 与仓库元信息补全
+              if simplified and not images:
+                  inferred = infer_screenshot(readme)
+                  if inferred:
+                      images = [{'file': 'README 内嵌图片', 'url': inferred, 'caption': '来自 README'}]
+              screenshot = images[0]['url'] if images else ''
+              description = repo.get('description') or ''
+
+              projects.append({
+                  'name': name,
+                  'description': description,
+                  'url': repo['html_url'],
+                  'homepage': repo.get('homepage') or '',
+                  'language': repo.get('language') or '',
+                  'languageColor': {'Java': '#b07219','Python': '#3572A5','Svelte': '#ff3e00',
+                                    'HTML': '#e34c26','JavaScript': '#f1e05a','TypeScript': '#3178c6',
+                                    'CSS': '#563d7c','Rust': '#dea584','Go': '#00ADD8'}.get(repo.get('language'), '#888888'),
+                  'stars': repo.get('stargazers_count', 0),
+                  'forks': repo.get('forks_count', 0),
+                  'topics': repo.get('topics', []),
+                  'updatedAt': repo.get('updated_at', '')[:10],
+                  'tagline': meta.get('tagline', description or '欢迎查看这个项目'),
+                  'category': meta.get('category', infer_category(name, repo.get('topics'), repo.get('language'))),
+                  'featured': bool(meta.get('featured', False)),
+                  'highlights': meta.get('highlights') or infer_highlights(readme),
+                  'stack': meta.get('stack') or infer_stack(repo.get('topics'), repo.get('language')),
+                  'quickStart': meta.get('quickStart', ''),
+                  'links': meta.get('links', []),
+                  'screenshot': screenshot,
+                  'screenshots': images,
+                  'gallery': [img['url'] for img in images],
+                  'readme': readme[:12000],  # 限制长度避免文件过大
+                  '_source': 'simplified' if simplified else '.liora'
+              })
+
+          from datetime import datetime, timezone
+          output = {
+              '_note': '此文件由 GitHub Actions 自动生成，请勿手动修改',
+              '_generatedAt': datetime.now(timezone.utc).isoformat(),
+              'username': user,
+              'schema': 'liora.project/v1',
+              'projects': projects
+          }
+          os.makedirs('data', exist_ok=True)
+          with open('data/projects.json', 'w', encoding='utf-8') as f:
+              json.dump(output, f, ensure_ascii=False, indent=2)
+          print(f'Generated {len(projects)} projects')
+          PYEOF
+
+      - name: Commit projects.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/projects.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: sync projects data [skip ci]"
+            git push
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

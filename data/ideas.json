@@ -1,0 +1,101 @@
+{
+  "description": "灵感与妙想卡片墙 —— 每条灵感一个卡片，status 可选：done(已实现)/doing(进行中)/idea(构思中)",
+  "items": [
+    {
+      "title": "技能星云",
+      "icon": "✦",
+      "status": "idea",
+      "tag": "可视化",
+      "summary": "用 3D 粒子按技能分类聚合成星座，悬停显示熟练度与相关项目。",
+      "detail": "每种技能是一团粒子星云，星云大小对应熟练度，点击可跳转到相关项目。数据来自 config 中的技能数组。"
+    },
+    {
+      "title": "贡献热力图",
+      "icon": "▦",
+      "status": "idea",
+      "tag": "数据可视化",
+      "summary": "调用 GitHub 贡献 API，把提交活跃度做成动态发光的绿格子。",
+      "detail": "类似 GitHub 首页的贡献图，但配合霓虹光效与悬停动画，展示持续的编码热情。"
+    },
+    {
+      "title": "技术时光轴",
+      "icon": "◷",
+      "status": "doing",
+      "tag": "叙事",
+      "summary": "项目按时间线排列，滚动视差动画讲述技术成长路径。",
+      "detail": "从 2019 年第一个 spring-boot 项目到现在，用时间轴串联每个里程碑。"
+    },
+    {
+      "title": "灵感漂流瓶",
+      "icon": "◈",
+      "status": "done",
+      "tag": "交互",
+      "summary": "可拖拽、可翻转的卡片墙，点击翻转显示详情与状态标签。",
+      "detail": "你正在看到的这个模块，灵感落地为现实的第一个例子。"
+    },
+    {
+      "title": "全局模糊搜索",
+      "icon": "⌕",
+      "status": "done",
+      "tag": "体验",
+      "summary": "一个搜索框贯穿项目、灵感、工具、知识四大模块，fuse.js 模糊匹配。",
+      "detail": "按 / 或 Ctrl+K 唤起，输入关键词即时过滤全站内容。"
+    },
+    {
+      "title": "Konami 彩蛋",
+      "icon": "⚡",
+      "status": "done",
+      "tag": "彩蛋",
+      "summary": "输入经典秘籍 ↑↑↓↓←→←→BA 触发全屏粒子爆发特效。",
+      "detail": "开发者个人站的经典浪漫，致敬红白机时代的秘密代码。"
+    },
+    {
+      "title": "Now 正在做",
+      "icon": "◉",
+      "status": "doing",
+      "tag": "动态",
+      "summary": "首页展示当前正在学习/开发的内容，一个 JSON 参数即可更新。",
+      "detail": "告诉访客你此刻的关注点，让个人站有了「活着」的感觉。"
+    },
+    {
+      "title": "双主题切换",
+      "icon": "◐",
+      "status": "idea",
+      "tag": "体验",
+      "summary": "深空/明亮双主题平滑切换，记住用户偏好。",
+      "detail": "深空科幻为主，明亮模式作为阅读友好的备选，localStorage 记忆选择。"
+    },
+    {
+      "title": "README 即内容",
+      "icon": "▤",
+      "status": "done",
+      "tag": "自动化",
+      "summary": "项目仓库写好 README，Actions 自动抓取并渲染到网站详情。",
+      "detail": "内容维护分散到各个项目仓库，网站只是聚合展示层，职责清晰。"
+    },
+    {
+      "title": "每日一言",
+      "icon": "❝",
+      "status": "idea",
+      "tag": "内容",
+      "summary": "首页随机展示一句喜欢的名言或代码箴言。",
+      "detail": "从本地语录数组随机抽取，每日刷新，为站点增添人文气息。"
+    },
+    {
+      "title": "作品截图墙",
+      "icon": "▣",
+      "status": "idea",
+      "tag": "展示",
+      "summary": "瀑布流展示项目截图，点击放大查看（lightbox）。",
+      "detail": "从各仓库的 shots 目录自动聚合图片，做成 Pinterest 风格画廊。"
+    },
+    {
+      "title": "访客留言轨迹",
+      "icon": "✉",
+      "status": "idea",
+      "tag": "互动",
+      "summary": "用 GitHub Issues 做无后端留言板，访客留言存为 Issue。",
+      "detail": "借助utterances/Gitalk，无需服务器即可实现评论区。"
+    }
+  ]
+}

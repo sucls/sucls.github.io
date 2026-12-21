@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Liora · 光汇</title>
+  <meta name="description" content="Liora 光汇 —— sucls 的个人数字空间，聚合项目、灵感、知识与工具">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 3D 粒子背景画布 -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="grid-overlay"></div>
+  <div class="cursor-glow" id="cursor-glow"></div>
+
+  <!-- 加载动画 -->
+  <div class="loader" id="loader">
+    <div class="loader-core">
+      <div class="loader-ring"></div>
+      <div class="loader-ring loader-ring-2"></div>
+      <div class="loader-text">INITIALIZING</div>
+    </div>
+  </div>
+
+  <!-- 导航栏 -->
+  <header class="navbar" id="navbar">
+    <a href="#home" class="brand" data-nav>
+      <span class="brand-mark">✦</span>
+      <span class="brand-text">LIORA</span>
+    </a>
+    <nav class="nav-links" id="nav-links"></nav>
+    <div class="nav-actions">
+      <button class="icon-btn search-trigger" id="search-trigger" title="搜索 (Ctrl+K)">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      </button>
+      <button class="icon-btn theme-toggle" id="theme-toggle" title="切换主题">
+        <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+      </button>
+      <button class="menu-toggle" id="menu-toggle" aria-label="菜单">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 滚动进度条 -->
+  <div class="scroll-progress" id="scroll-progress"></div>
+
+  <main>
+    <!-- ========== HERO ========== -->
+    <section class="section hero" id="home">
+      <div class="hero-content">
+        <div class="hero-badge reveal">
+          <span class="pulse-dot"></span>
+          <span id="hero-status">欢迎来到我的数字宇宙</span>
+        </div>
+        <p class="hero-greeting reveal" id="hero-greeting"></p>
+        <h1 class="hero-name reveal">
+          <span class="gradient-text" id="hero-name"></span>
+          <span class="hero-cursor">_</span>
+        </h1>
+        <p class="hero-typing reveal">
+          <span class="prompt-symbol">&gt;</span>
+          <span id="typing-text"></span>
+        </p>
+        <p class="hero-intro reveal" id="hero-intro"></p>
+        <div class="hero-cta reveal" id="hero-cta"></div>
+        <div class="hero-social reveal" id="hero-social"></div>
+      </div>
+      <div class="hero-stats reveal" id="hero-stats"></div>
+      <div class="scroll-hint" id="scroll-hint">
+        <span>SCROLL</span>
+        <div class="scroll-line"></div>
+      </div>
+    </section>
+
+    <!-- ========== 项目展示 ========== -->
+    <section class="section" id="projects">
+      <div class="section-header reveal">
+        <div class="section-label"><span class="label-num">01</span> / PROJECTS</div>
+        <h2 class="section-title">项目<span class="accent-word">星系</span></h2>
+        <p class="section-desc">每个仓库都是一颗星，汇聚成我的代码宇宙。点击卡片查看 README 详情。</p>
+      </div>
+      <div class="filter-bar reveal" id="project-filters"></div>
+      <div class="project-grid" id="project-grid"></div>
+    </section>
+
+    <!-- ========== 灵感妙想 ========== -->
+    <section class="section" id="ideas">
+      <div class="section-header reveal">
+        <div class="section-label"><span class="label-num">02</span> / IDEAS</div>
+        <h2 class="section-title">灵感<span class="accent-word">漂流瓶</span></h2>
+        <p class="section-desc">一些天马行空的想法，有的已落地，有的还在酝酿。点击卡片翻转查看详情。</p>
+      </div>
+      <div class="ideas-grid" id="ideas-grid"></div>
+    </section>
+
+    <!-- ========== 书签导航 ========== -->
+    <section class="section" id="bookmarks">
+      <div class="section-header reveal">
+        <div class="section-label"><span class="label-num">03</span> / BOOKMARKS</div>
+        <h2 class="section-title">书签<span class="accent-word">星港</span></h2>
+        <p class="section-desc">从本机 Chrome 书签深度整理而来，按主题聚合、去重、过滤私有地址，可分类筛选与搜索。</p>
+      </div>
+      <div class="bookmark-toolbar reveal">
+        <div class="bookmark-filters" id="bookmark-filters"></div>
+        <input type="search" id="bookmark-search" class="bookmark-search" placeholder="筛选当前分类中的书签…" autocomplete="off">
+      </div>
+      <div class="bookmark-stats reveal" id="bookmark-stats"></div>
+      <div class="bookmark-grid" id="bookmark-grid"></div>
+    </section>
+
+    <!-- ========== 知识导航 ========== -->
+    <section class="section" id="knowledge">
+      <div class="section-header reveal">
+        <div class="section-label"><span class="label-num">04</span> / KNOWLEDGE</div>
+        <h2 class="section-title">知识<span class="accent-word">星图</span></h2>
+        <p class="section-desc">珍藏的学习资源导航，按领域分类，助你快速找到方向。</p>
+      </div>
+      <div class="knowledge-grid" id="knowledge-grid"></div>
+    </section>
+
+    <!-- ========== 在线工具 ========== -->
+    <section class="section" id="tools">
+      <div class="section-header reveal">
+        <div class="section-label"><span class="label-num">05</span> / TOOLS</div>
+        <h2 class="section-title">在线<span class="accent-word">工具箱</span></h2>
+        <p class="section-desc">纯前端实用工具，数据只在你的浏览器处理，安全私密。</p>
+      </div>
+      <div class="tools-grid" id="tools-grid"></div>
+    </section>
+
+    <!-- ========== 关于 ========== -->
+    <section class="section" id="about">
+      <div class="about-wrap reveal">
+        <div class="about-card">
+          <div class="section-label"><span class="label-num">06</span> / ABOUT</div>
+          <h2 class="section-title">关于<span class="accent-word">我</span></h2>
+          <p class="about-text">
+            你好，我是 <strong>sucls</strong>，一个热爱创造的 Javaer。
+            这里是我用代码和好奇心搭建的数字空间——记录项目、沉淀知识、放飞灵感。
+            我相信技术不只是工具，更是表达创意的方式。
+          </p>
+          <div class="about-links" id="about-links"></div>
+        </div>
+        <div class="about-orbit">
+          <div class="orbit-ring"></div>
+          <div class="orbit-ring orbit-ring-2"></div>
+          <div class="orbit-core">✦</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand"><span class="brand-mark">✦</span> LIORA</div>
+      <p id="footer-text"></p>
+      <p class="footer-copy" id="footer-copy"></p>
+    </div>
+  </footer>
+
+  <!-- 搜索弹窗 -->
+  <div class="modal-overlay" id="search-modal">
+    <div class="search-box">
+      <div class="search-input-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="search-input" placeholder="搜索项目、灵感、工具、知识..." autocomplete="off">
+        <kbd>ESC</kbd>
+      </div>
+      <div class="search-results" id="search-results"></div>
+      <div class="search-hint">输入关键词，即时过滤全站内容 · ↑↓ 选择 · Enter 跳转</div>
+    </div>
+  </div>
+
+  <!-- 项目详情弹窗 -->
+  <div class="modal-overlay" id="project-modal">
+    <div class="project-detail">
+      <button class="modal-close" id="project-modal-close">✕</button>
+      <div class="project-detail-head" id="project-detail-head"></div>
+      <div class="project-detail-body markdown-body" id="project-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- 工具弹窗 -->
+  <div class="modal-overlay" id="tool-modal">
+    <div class="tool-panel">
+      <button class="modal-close" id="tool-modal-close">✕</button>
+      <h3 id="tool-panel-title"></h3>
+      <div id="tool-panel-body"></div>
+    </div>
+  </div>
+
+  <!-- Konami 彩蛋容器 -->
+  <div class="konami-overlay" id="konami-overlay"></div>
+
+  <!-- CDN 依赖 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.1.0/typed.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- 自己的脚本 -->
+  <script src="js/config.js"></script>
+  <script src="js/background.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/tools.js"></script>
+</body>
+</html>

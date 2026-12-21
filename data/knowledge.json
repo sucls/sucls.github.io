@@ -1,0 +1,71 @@
+{
+  "description": "知识导航 —— 按分类组织常用学习资源，每个分类一个卡片组",
+  "categories": [
+    {
+      "name": "编程语言",
+      "icon": "⌘",
+      "color": "cyan",
+      "links": [
+        { "title": "Java 官方文档", "url": "https://docs.oracle.com/en/java/", "desc": "Java SE API 与规范" },
+        { "title": "Python 官方教程", "url": "https://docs.python.org/zh-cn/3/tutorial/", "desc": "Python 入门到进阶" },
+        { "title": "JavaScript MDN", "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript", "desc": "最权威的 JS 文档" },
+        { "title": "TypeScript 手册", "url": "https://www.typescriptlang.org/zh/docs/", "desc": "类型系统详解" }
+      ]
+    },
+    {
+      "name": "前端框架",
+      "icon": "◈",
+      "color": "purple",
+      "links": [
+        { "title": "Vue.js", "url": "https://cn.vuejs.org/", "desc": "渐进式前端框架" },
+        { "title": "React", "url": "https://react.dev/", "desc": "UI 组件库" },
+        { "title": "Svelte", "url": "https://svelte.dev/", "desc": "编译时框架" },
+        { "title": "Tailwind CSS", "url": "https://tailwindcss.com/", "desc": "原子化 CSS" }
+      ]
+    },
+    {
+      "name": "后端与架构",
+      "icon": "⬡",
+      "color": "magenta",
+      "links": [
+        { "title": "Spring Boot", "url": "https://spring.io/projects/spring-boot", "desc": "Java 应用开发框架" },
+        { "title": "Spring Cloud", "url": "https://spring.io/projects/spring-cloud", "desc": "微服务解决方案" },
+        { "title": "微服务设计", "url": "https://microservices.io/", "desc": "架构模式参考" },
+        { "title": "Redis 文档", "url": "https://redis.io/docs/", "desc": "内存数据库指南" }
+      ]
+    },
+    {
+      "name": "工具与效率",
+      "icon": "⚙",
+      "color": "cyan",
+      "links": [
+        { "title": "GitHub", "url": "https://github.com", "desc": "代码托管平台" },
+        { "title": "Regex101", "url": "https://regex101.com/", "desc": "正则表达式调试" },
+        { "title": "Excalidraw", "url": "https://excalidraw.com/", "desc": "手绘风格白板" },
+        { "title": "carbon", "url": "https://carbon.now.sh/", "desc": "代码截图生成" }
+      ]
+    },
+    {
+      "name": "设计与创意",
+      "icon": "✦",
+      "color": "purple",
+      "links": [
+        { "title": "Three.js", "url": "https://threejs.org/", "desc": "3D 图形库" },
+        { "title": "GSAP", "url": "https://gsap.com/", "desc": "专业动画库" },
+        { "title": "Awwwards", "url": "https://www.awwwards.com/", "desc": "优秀网页设计灵感" },
+        { "title": "Canva", "url": "https://www.canva.cn/", "desc": "在线设计工具" }
+      ]
+    },
+    {
+      "name": "学习社区",
+      "icon": "◉",
+      "color": "magenta",
+      "links": [
+        { "title": "MDN Web Docs", "url": "https://developer.mozilla.org/zh-CN/", "desc": "Web 技术百科" },
+        { "title": "Stack Overflow", "url": "https://stackoverflow.com/", "desc": "编程问答社区" },
+        { "title": "掘金", "url": "https://juejin.cn/", "desc": "开发者内容社区" },
+        { "title": "InfoQ", "url": "https://www.infoq.cn/", "desc": "技术资讯与架构" }
+      ]
+    }
+  ]
+}

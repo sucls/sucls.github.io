@@ -1,0 +1,61 @@
+{
+  "description": "在线工具清单 —— 纯前端实现，无需后端。每个工具的 id 对应 js/tools.js 中的处理函数",
+  "tools": [
+    {
+      "id": "json-format",
+      "title": "JSON 格式化",
+      "icon": "{ }",
+      "category": "开发",
+      "desc": "美化、压缩与校验 JSON 数据"
+    },
+    {
+      "id": "base64",
+      "title": "Base64 编解码",
+      "icon": "⇄",
+      "category": "开发",
+      "desc": "文本与 Base64 相互转换"
+    },
+    {
+      "id": "timestamp",
+      "title": "时间戳转换",
+      "icon": "◷",
+      "category": "开发",
+      "desc": "Unix 时间戳与日期互转"
+    },
+    {
+      "id": "url-encode",
+      "title": "URL 编码",
+      "icon": "%",
+      "category": "开发",
+      "desc": "URL 编码与解码"
+    },
+    {
+      "id": "regex",
+      "title": "正则测试",
+      "icon": ".*",
+      "category": "开发",
+      "desc": "实时测试正则表达式匹配"
+    },
+    {
+      "id": "text-stats",
+      "title": "文本统计",
+      "icon": "▤",
+      "category": "文本",
+      "desc": "统计字数、行数、字节数"
+    },
+    {
+      "id": "case-convert",
+      "title": "大小写转换",
+      "icon": "Aa",
+      "category": "文本",
+      "desc": "驼峰、下划线、常量等互转"
+    },
+    {
+      "id": "color-picker",
+      "title": "颜色转换器",
+      "icon": "◐",
+      "category": "设计",
+      "desc": "HEX / RGB / HSL 相互转换"
+    }
+  ]
+}
