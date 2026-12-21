@@ -106,7 +106,7 @@
       <article class="project-card reveal" data-lang="${escapeHtml(p.language || '')}" data-index="${i}" style="transition-delay:${(i % 6) * 0.05}s">
         <div class="project-cover ${p.screenshot ? 'has-image' : ''}">
           ${p.screenshot
-            ? `<img src="${escapeHtml(p.screenshot)}" alt="${escapeHtml(p.name)} 预览图" loading="lazy" onerror="this.style.display='none'">`
+            ? `<img src="${escapeHtml(p.screenshot)}" alt="${escapeHtml(p.name)} 预览图" loading="lazy" onerror="this.style.display='none';this.nextElementSibling&&this.nextElementSibling.style.display='flex'"><div class="project-cover-fallback" style="display:none"><span>${escapeHtml((p.language || '◇').slice(0, 2).toUpperCase())}</span><small>${escapeHtml(p.category || 'PROJECT')}</small></div>`
             : `<div class="project-cover-fallback"><span>${escapeHtml((p.language || '◇').slice(0, 2).toUpperCase())}</span><small>${escapeHtml(p.category || 'PROJECT')}</small></div>`}
           ${p.category ? `<span class="project-category">${escapeHtml(p.category)}</span>` : ''}
         </div>
@@ -447,9 +447,17 @@
     const themeOverride = themeParam === 'light' || themeParam === 'dark' ? themeParam : null;
     const savedTheme = themeOverride || localStorage.getItem('liora-theme') || localStorage.getItem('cycads-theme');
     const applyTheme = (isLight) => {
+      // 切换瞬间禁用过渡，强制浏览器立即用新主题变量重绘，避免背景卡在旧主题深色态
+      document.body.classList.add('theme-switching');
       document.body.classList.toggle('light-mode', isLight);
       localStorage.setItem('liora-theme', isLight ? 'light' : 'dark');
       if (window.updateThemeColors) window.updateThemeColors(isLight);
+      // 双 rAF 后恢复过渡：确保样式已按新主题计算完成
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        document.body.classList.remove('theme-switching');
+      }));
+      // 兜底：某些环境 rAF 不推进时，用定时器确保过渡最终恢复
+      setTimeout(() => document.body.classList.remove('theme-switching'), 120);
     };
     applyTheme(savedTheme === 'light');
     themeToggle.addEventListener('click', () => {

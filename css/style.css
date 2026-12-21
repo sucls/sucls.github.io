@@ -40,6 +40,9 @@
   --grid-line: rgba(0, 229, 255, 0.05);
   --cursor-glow-color: rgba(0, 229, 255, 0.1);
   --code-bg: #070b1b;
+  --cover-a: rgba(0, 229, 255, 0.16);
+  --cover-b: rgba(123, 92, 255, 0.16);
+  --cover-text: #67f2ff;
 
   /* 状态色 */
   --success: #38e8a0;
@@ -89,10 +92,20 @@ body.light-mode {
   --grid-line: rgba(0, 124, 145, 0.07);
   --cursor-glow-color: rgba(0, 124, 145, 0.08);
   --code-bg: #f1f4fb;
+  --cover-a: rgba(0, 124, 145, 0.07);
+  --cover-b: rgba(91, 63, 214, 0.07);
+  --cover-text: #006b7d;
 
   --success: #0a8f5b;
   --warning: #b26a00;
   --danger: #c02a72;
+}
+
+/* 主题切换瞬间禁用过渡，避免背景色卡在旧主题的深色中间态 */
+body.theme-switching, body.theme-switching *,
+body.theme-switching *::before, body.theme-switching *::after {
+  transition: none !important;
+  animation-duration: 0s !important;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -236,7 +249,7 @@ body.light-mode .cursor-glow { opacity: 0.6; }
   font-weight: 600;
   letter-spacing: 0.5px;
   position: relative;
-  transition: all var(--transition);
+  transition: transform var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition), opacity var(--transition);
 }
 .nav-icon {
   font-size: 17px;
@@ -274,7 +287,7 @@ body.light-mode .cursor-glow { opacity: 0.6; }
   color: var(--text-secondary);
   cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  transition: all var(--transition);
+  transition: transform var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition), opacity var(--transition);
 }
 .icon-btn:hover {
   color: var(--accent-strong);
@@ -412,7 +425,7 @@ body.light-mode .cursor-glow { opacity: 0.6; }
   text-decoration: none;
   font-weight: 700;
   font-size: 16px;
-  transition: all var(--transition);
+  transition: transform var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition), opacity var(--transition);
   display: inline-flex; align-items: center; gap: 10px;
 }
 .btn-primary {
@@ -444,7 +457,7 @@ body.light-mode .cursor-glow { opacity: 0.6; }
   color: var(--text-secondary);
   text-decoration: none;
   font-size: 19px;
-  transition: all var(--transition);
+  transition: transform var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition), opacity var(--transition);
   background: var(--bg-card);
 }
 .hero-social a:hover {
@@ -489,7 +502,7 @@ body.light-mode .cursor-glow { opacity: 0.6; }
   font-weight: 600;
   cursor: pointer;
   box-shadow: var(--shadow-card);
-  transition: all var(--transition);
+  transition: transform var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition), opacity var(--transition);
 }
 .filter-chip:hover, .filter-chip.active {
   color: var(--accent-strong);
@@ -515,7 +528,7 @@ body.light-mode .cursor-glow { opacity: 0.6; }
   overflow: hidden;
   backdrop-filter: blur(10px);
   box-shadow: var(--shadow-card);
-  transition: all var(--transition);
+  transition: transform var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition), opacity var(--transition);
 }
 .project-card::before {
   content: '';
@@ -538,7 +551,7 @@ body.light-mode .cursor-glow { opacity: 0.6; }
   position: relative;
   height: 176px;
   overflow: hidden;
-  background: linear-gradient(135deg, var(--accent-soft), var(--accent2-soft));
+  background: linear-gradient(135deg, var(--cover-a), var(--cover-b));
   border-bottom: 1px solid var(--border);
 }
 .project-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
@@ -546,12 +559,12 @@ body.light-mode .cursor-glow { opacity: 0.6; }
 .project-cover-fallback {
   width: 100%; height: 100%;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  background: radial-gradient(circle at 30% 20%, var(--accent-soft), transparent 55%),
-              radial-gradient(circle at 75% 75%, var(--accent2-soft), transparent 55%);
+  background: radial-gradient(circle at 30% 20%, var(--cover-a), transparent 55%),
+              radial-gradient(circle at 75% 75%, var(--cover-b), transparent 55%);
 }
 .project-cover-fallback span {
   font-family: var(--font-mono); font-size: 32px; font-weight: 700;
-  color: var(--accent-strong); text-shadow: 0 0 22px var(--accent-glow);
+  color: var(--cover-text); text-shadow: 0 0 22px var(--accent-glow);
 }
 .project-cover-fallback small { font-family: var(--font-mono); font-size: 12px; letter-spacing: 2px; color: var(--text-muted); }
 .project-category {
@@ -576,7 +589,7 @@ body.light-mode .cursor-glow { opacity: 0.6; }
   padding: 9px 16px; border-radius: 9px; cursor: pointer;
   border: 1px solid var(--accent-border);
   background: var(--accent-soft); color: var(--accent-strong);
-  font-size: 13px; font-weight: 700; transition: all var(--transition);
+  font-size: 13px; font-weight: 700; transition: transform var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition), opacity var(--transition);
 }
 .project-detail-btn:hover {
   background: var(--accent-border);
@@ -770,7 +783,7 @@ body.light-mode .cursor-glow { opacity: 0.6; }
   background: var(--bg-card); border: 1px solid var(--border);
   text-decoration: none; color: var(--text);
   box-shadow: var(--shadow-card);
-  transition: all var(--transition);
+  transition: transform var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition), opacity var(--transition);
 }
 .bookmark-link:hover {
   transform: translateY(-2px);
@@ -801,7 +814,7 @@ body.light-mode .cursor-glow { opacity: 0.6; }
   margin-top: 12px; padding: 9px 18px; border-radius: 9px; cursor: pointer;
   background: var(--bg-card); border: 1px dashed var(--accent-border);
   color: var(--text-secondary); font-size: 13px; font-weight: 600;
-  transition: all var(--transition);
+  transition: transform var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition), opacity var(--transition);
 }
 .bookmark-more:hover { color: var(--accent-strong); border-color: var(--accent-strong); background: var(--accent-soft); }
 .bookmark-more-global { align-self: center; margin-top: 4px; }
@@ -819,7 +832,7 @@ body.light-mode .cursor-glow { opacity: 0.6; }
   background: var(--bg-card);
   backdrop-filter: blur(10px);
   box-shadow: var(--shadow-card);
-  transition: all var(--transition);
+  transition: transform var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition), opacity var(--transition);
 }
 .knowledge-card:hover { transform: translateY(-5px); border-color: var(--accent-border); box-shadow: var(--shadow-card-hover); }
 .knowledge-head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
@@ -864,7 +877,7 @@ body.light-mode .cursor-glow { opacity: 0.6; }
   backdrop-filter: blur(10px);
   cursor: pointer;
   box-shadow: var(--shadow-card);
-  transition: all var(--transition);
+  transition: transform var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition), opacity var(--transition);
   position: relative;
   overflow: hidden;
 }
@@ -912,7 +925,7 @@ body.light-mode .cursor-glow { opacity: 0.6; }
   font-size: 15px;
   font-weight: 600;
   box-shadow: var(--shadow-card);
-  transition: all var(--transition);
+  transition: transform var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition), opacity var(--transition);
 }
 .about-link:hover {
   border-color: var(--accent-border);
@@ -1065,7 +1078,7 @@ kbd {
   color: var(--text-muted);
   cursor: pointer;
   font-size: 17px;
-  transition: all var(--transition);
+  transition: transform var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition), opacity var(--transition);
 }
 .modal-close:hover { color: var(--danger); border-color: var(--danger); background: var(--accent3-soft); }
 
