@@ -1,92 +1,103 @@
 {
-  "_note": "此文件由 .github/workflows/sync-projects.yml 自动生成。本地预览使用示例数据；上线后 Actions 会用真实仓库与 .liora/ 目录内容覆盖。",
-  "_generatedAt": "2026-12-21T11:15:00+08:00",
+  "_note": "此文件由 GitHub Actions 自动生成，请勿手动修改",
+  "_generatedAt": "2026-12-21T06:04:13.293017+00:00",
   "username": "sucls",
   "schema": "liora.project/v1",
   "projects": [
     {
-      "name": "data-manager",
-      "description": "Spring、Spring Cloud、Spring Security、JPA 综合示例",
-      "tagline": "一套覆盖 Spring 全家桶的实战练习场",
-      "category": "后端架构",
-      "featured": true,
-      "url": "https://github.com/sucls/data-manager",
-      "homepage": "",
-      "language": "Java",
-      "languageColor": "#b07219",
-      "stars": 0,
-      "forks": 0,
-      "topics": ["spring-cloud", "security", "jpa"],
-      "updatedAt": "2026-06-30",
-      "highlights": [
-        "Spring Boot 应用骨架与分层结构",
-        "Spring Cloud 微服务治理与注册发现",
-        "Spring Security 认证授权链路",
-        "Spring Data JPA 持久层实践"
-      ],
-      "stack": ["Spring Boot", "Spring Cloud", "Spring Security", "Spring Data JPA"],
-      "screenshot": "",
-      "gallery": [],
-      "links": [],
-      "quickStart": "",
-      "readme": "# data-manager\n\nSpring 全家桶综合练习项目。\n\n## 包含模块\n\n- Spring Boot\n- Spring Cloud\n- Spring Security\n- Spring Data JPA"
-    },
-    {
-      "name": "web-manager",
-      "description": "Svelte + shadcn-svelte 管理后台模板",
-      "tagline": "现代的、可组合的后台管理起点",
-      "category": "前端工程",
-      "featured": true,
-      "url": "https://github.com/sucls/web-manager",
-      "homepage": "",
-      "language": "Svelte",
-      "languageColor": "#ff3e00",
-      "stars": 0,
-      "forks": 0,
-      "topics": ["svelte", "shadcn", "admin"],
-      "updatedAt": "2026-06-26",
-      "highlights": [
-        "基于 SvelteKit 的路由与服务端渲染",
-        "Tailwind CSS + shadcn-svelte 组件体系",
-        "面向后台场景的页面与布局范式"
-      ],
-      "stack": ["SvelteKit", "Tailwind CSS", "shadcn-svelte"],
-      "screenshot": "",
-      "gallery": [],
-      "links": [],
-      "quickStart": "",
-      "readme": "# web-manager\n\n基于 Svelte + shadcn-svelte 的后台管理模板。\n\n## 技术栈\n\n- SvelteKit\n- Tailwind CSS\n- shadcn-svelte 组件库"
-    },
-    {
       "name": "portico",
-      "description": "统一认证中心（UAA）—— OAuth 2.1 / OpenID Connect 认证授权平台",
-      "tagline": "所有业务系统共用的唯一身份入口",
-      "category": "身份安全",
-      "featured": true,
+      "description": "统一认证中心（UAA）",
       "url": "https://github.com/sucls/portico",
       "homepage": "",
       "language": "Java",
       "languageColor": "#b07219",
       "stars": 0,
       "forks": 0,
-      "topics": ["oauth2", "oidc", "sso", "spring-authorization-server"],
-      "updatedAt": "2026-12-11",
+      "topics": [],
+      "updatedAt": "2026-12-10",
+      "tagline": "统一认证中心（UAA）",
+      "category": "后端架构",
+      "featured": false,
       "highlights": [
-        "标准协议：授权码 + PKCE、客户端凭证、刷新令牌、设备码",
-        "OIDC 全链路：discovery、JWKS、ID Token、UserInfo、单点登出",
-        "控制台注册应用，密钥仅在创建/重置时展示一次",
-        "令牌治理：JWT RS256、密钥轮换、吊销与内省",
-        "身份代理：Google / GitHub 等第三方身份源接入"
+        "1. 能力概览",
+        "2. 快速开始",
+        "2.1 本地运行",
+        "2.2 容器化运行",
+        "2.3 验证第三方接入（可选）"
       ],
-      "stack": ["Spring Boot 4.1", "Spring Authorization Server", "PostgreSQL", "Redis", "Vue 3", "Element Plus"],
+      "stack": [
+        "Java"
+      ],
+      "quickStart": "",
+      "links": [],
       "screenshot": "",
+      "screenshots": [],
       "gallery": [],
-      "links": [
-        { "label": "接入指南", "url": "https://github.com/sucls/portico/blob/main/docs/04-%E6%8E%A5%E5%85%A5%E6%8C%87%E5%8D%97.md" },
-        { "label": "系统设计", "url": "https://github.com/sucls/portico/blob/main/docs/02-%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1.md" }
+      "readme": "# Portico · 统一认证与授权平台\n\n> Portico（门廊）—— 多栋建筑共用的那道入口。对应到系统架构，就是所有业务系统共用的唯一身份入口。\n\nPortico 是一个独立部署的 OAuth 2.1 / OpenID Connect 认证中心，从 `data-manager` 的 SSO 能力中剥离业务代码重构而来，目标是让新系统\"注册即可接入\"，而不是\"改配置、重启、发密钥\"。\n\n---\n\n## 1. 能力概览\n\n| 能力 | 说明 |\n| --- | --- |\n| 统一账号 | 用户、组织、角色、权限码集中管理 |\n| 标准协议 | 授权码 + PKCE、客户端凭证、刷新令牌、设备码 |\n| OIDC | discovery、JWKS、ID Token、UserInfo、RP-Initiated Logout |\n| 联邦登录 | 身份代理（IdP Brokering）：Google / GitHub 等第三方身份源，见 `docs/05-第三方身份源接入设计.md` |\n| 应用管理 | 控制台注册应用，密钥仅在创建/重置时展示一次 |\n| 访问控制 | 应用级策略（全部用户 / 指定角色 / 指定用户）、IP 白名单 |\n| 登录防护 | 验证码策略、失败锁定、登录审计 |\n| 令牌治理 | JWT（RS256）、密钥轮换、吊销、内省 |\n| 会话治理 | Redis 共享会话、按用户检索、强制下线 |\n| 审计 | 登录日志、管理操作日志 |\n\n---\n\n## 2. 快速开始\n\n### 2.1 本地运行\n\n前置：JDK 17、Maven 3.9+、PostgreSQL 14+（推荐 16）、Redis 6+、Node 20+（仅构建控制台需要）。\n\n```bash\n# 1) 构建后端\nmvn clean install -DskipTests\n\n# 2) 构建管理控制台（产物自动写入 apps/uaa-server/src/main/resources/static/admin）\ncd ui && npm install && npm run build && cd ..\n\n# 3) 准备数据库\ncreatedb uaa\n\n# 4) 启动\nexport DATASOURCE_URL=jdbc:postgresql://localhost:5432/uaa\nexport DATASOURCE_USERNAME=postgres\nexport DATASOURCE_PASSWORD=postgres\nexport UAA_ISSUER=http://localhost:9000\nexport UAA_JWK_SECRET=dev-only-secret-please-change\njava -jar apps/uaa-server/target/uaa-server.jar\n```\n\n访问 `http://localhost:9000/admin/`，使用 `admin` / `Admin@12345` 登录（首次登录会提示修改密码）。\n\n控制台包含十个页面：概览、平台（应用门户）、应用管理、身份源、用户管理、角色与权限、组织架构、在线会话、审计日志、签名密钥。\n\n接口文档：登录后访问 `/swagger-ui.html`（OpenAPI JSON 位于 `/v3/api-docs`），生产环境可用 `springdoc.api-docs.enabled=false` 关闭。\n\n### 2.2 容器化运行\n\n```bash\ncd deploy\ncp .env.example .env      # 修改 UAA_ISSUER、UAA_JWK_SECRET、DB_PASSWORD\ndocker compose up -d --build\n```\n\n### 2.3 验证第三方接入（可选）\n\n`apps/demo-app` 是模拟的业务系统，用来验证“注册 → 登录 → 令牌 → 调用”整条链路。\n\n```bash\n# 1) 在控制台「应用管理」注册应用，类型选「服务端 Web」\n#    回调地址填 http://localhost:9200/login/oauth2/code/uaa\n#    保存创建后仅展示一次的 client_secret\n\n# 2) 启动测试应用\nSERVER_PORT=9200 \\\nUAA_ISSUER=http://localhost:9000 \\\nUAA_CLIENT_ID=demo-app \\\nUAA_CLIENT_SECRET=<上一步的密钥> \\\njava -jar apps/demo-app/target/demo-app.jar\n```\n\n打开 `http://localhost:9200/` 并登录，可看到：\n\n- 首页展示认证后的用户与角色（数据全部来自令牌，本应用没有用户库）\n- 「令牌与声明」展示全部 claims、ID Token 原文与访问令牌摘要\n- `/api/orders` 为 Bearer 保护的接口，无令牌返回 401\n- `/api/admin/stats` 要求 `ROLE_ADMIN`，非管理员令牌返回 403\n- 「服务间调用」演示 `client_credentials`，需另行配置 `UAA_SERVICE_CLIENT_ID` 与 `UAA_SERVICE_CLIENT_SECRET`（SERVICE 类型客户端）\n\n### 2.4 非 Spring 技术栈怎么接（可选）\n\n`apps/demo-third-party-node` 是给「不用 Spring」的第三方看的参考实现：Node.js 内置模块，零依赖，\n把 discovery、PKCE、换令牌、JWKS 验签、userinfo、单点登出全部手写，协议每一步都可见。\n\n```bash\ncd apps/demo-third-party-node\ncp .env.example .env.local     # 填注册得到的 CLIENT_ID / CLIENT_SECRET\nnpm start                      # http://localhost:9500\n```\n\n注册参数：`redirect_uri` = `http://localhost:9500/callback`，\n`post_logout_redirect_uris` = `http://localhost:9500/`，scope 含 `openid profile roles`。\n该目录不参与 Maven 构建，换成 Java / Python / Go 时按 `oauth.js` 里的报文改写即可。\n\nJava 团队看 `apps/demo-third-party-java`：Spring Boot（MVC + Thymeleaf），但**没有引 oauth2-client**，\n协议照样手写；它参与 Maven 构建，`java -jar` 即可运行。\n\n```bash\nmvn -DskipTests -pl apps/demo-third-party-java -am package\napps/demo-third-party-java/start.cmd        # 或 start.sh\n```\n\n---\n\n## 3. 工程结构\n\n```\nportico/\n├── pom.xml                     父 POM（Spring Boot 4.1.0 / Java 17）\n├── modules/\n│   ├── uaa-common/             统一响应、异常、工具\n│   ├── uaa-identity/           实体、仓储、领域服务（无 Web 依赖）\n│   ├── uaa-auth/               SAS 配置、登录页、同意页、JWK、会话\n│   ├── uaa-admin/              管理 REST API\n│   └── uaa-client-starter/     接入 SDK（OAuth2 登录 + 资源服务器）\n├── apps/uaa-server/            可执行服务（配置、Flyway、静态资源）\n├── apps/demo-app/              第三方接入测试应用（Spring 体系，验证登录、令牌、服务间调用）\n├── apps/demo-third-party-node/      非 Spring 技术栈接入示例（Node.js 零依赖，手写 OAuth/OIDC）\n├── apps/demo-third-party-java/ 同上，Spring Boot 版（不用 oauth2-client）\n├── ui/                         Vue 3 + Element Plus 控制台\n├── deploy/                     Docker Compose 与配置样例\n└── docs/                       分析、设计、计划、接入指南\n```\n\n命名说明：产品名 **Portico**，模块前缀 `uaa`（Unified Authentication & Authorization），包名 `com.cycads.uaa`。\n\n---\n\n## 4. 文档\n\n| 文档 | 内容 |\n| --- | --- |\n| `docs/01-现状分析与需求.md` | 原系统测绘、代码级问题清单、需求边界 |\n| `docs/02-系统设计.md` | 架构、数据模型、安全设计、接口契约、设计权衡 |\n| `docs/03-实施计划.md` | 里程碑、任务分解、迁移方案 |\n| `docs/04-接入指南.md` | 三种接入形态、配置样例、错误码 |\n| `docs/e2e-smoke.sh` | 端到端冒烟脚本（登录 → 授权码 + PKCE → 换令牌 → userinfo） |\n\n---\n\n## 5. 已知约束\n\n1. **公开客户端不签发刷新令牌**：Spring Authorization Server 7 的安全策略。SPA 使用较短访问令牌（默认 30 分钟）并通过 `prompt=none` 静默续期；若必须使用刷新令牌，请采用 BFF 模式（机密客户端）。\n2. **PostgreSQL 12 可用但不推荐**：Hibernate 7 最低支持 14，12 仅保证基本功能，生产请使用 14+。\n3. **SAS 协议表使用 `text` 列**：`oauth2_authorization*` 的字段类型需为 `text`，PostgreSQL 官方脚本注释已说明；勿改为 `bytea`。\n4. **会话序列化使用 JDK 方式**：跨版本滚动升级时旧会话失效，属预期行为。\n5. **管理控制台与认证服务同源**：当前为单体部署，管理面通过 `/admin/api/**` + `ROLE_ADMIN` 隔离；后续可拆分。\n",
+      "_source": "simplified"
+    },
+    {
+      "name": "data-manager",
+      "description": "spring、 spring cloud、spring security、 jpa",
+      "url": "https://github.com/sucls/data-manager",
+      "homepage": "",
+      "language": "Java",
+      "languageColor": "#b07219",
+      "stars": 0,
+      "forks": 0,
+      "topics": [],
+      "updatedAt": "2026-06-30",
+      "tagline": "spring、 spring cloud、spring security、 jpa",
+      "category": "后端架构",
+      "featured": false,
+      "highlights": [
+        "项目简介",
+        "技术栈",
+        "模块结构",
+        "assist：通用辅助工具",
+        "modules/common：公共基础设施"
       ],
-      "quickStart": "```bash\nmvn clean install -DskipTests\ncd ui && npm install && npm run build && cd ..\ncreatedb uaa\nexport DATASOURCE_URL=jdbc:postgresql://localhost:5432/uaa\nexport UAA_ISSUER=http://localhost:9000\njava -jar apps/uaa-server/target/uaa-server.jar\n```\n\n访问 `http://localhost:9000/admin/`，使用 `admin` / `Admin@12345` 登录。",
-      "readme": "# Portico · 统一认证与授权平台\n\n> Portico（门廊）—— 多栋建筑共用的那道入口。对应到系统架构，就是所有业务系统共用的唯一身份入口。\n\nPortico 是一个独立部署的 OAuth 2.1 / OpenID Connect 认证中心，从 `data-manager` 的 SSO 能力中剥离业务代码重构而来，目标是让新系统“注册即可接入”，而不是“改配置、重启、发密钥”。\n\n## 能力概览\n\n| 能力 | 说明 |\n| --- | --- |\n| 统一账号 | 用户、组织、角色、权限码集中管理 |\n| 标准协议 | 授权码 + PKCE、客户端凭证、刷新令牌、设备码 |\n| OIDC | discovery、JWKS、ID Token、UserInfo、RP-Initiated Logout |\n| 联邦登录 | 身份代理（IdP Brokering）：Google / GitHub 等第三方身份源 |\n| 应用管理 | 控制台注册应用，密钥仅在创建/重置时展示一次 |\n| 访问控制 | 应用级策略、IP 白名单 |\n| 登录防护 | 验证码策略、失败锁定、登录审计 |\n| 令牌治理 | JWT（RS256）、密钥轮换、吊销、内省 |\n| 会话治理 | Redis 共享会话、按用户检索、强制下线 |\n\n## 快速开始\n\n前置：JDK 17、Maven 3.9+、PostgreSQL 14+、Redis 6+、Node 20+。\n\n```bash\nmvn clean install -DskipTests\ncd ui && npm install && npm run build && cd ..\ncreatedb uaa\nexport DATASOURCE_URL=jdbc:postgresql://localhost:5432/uaa\nexport UAA_ISSUER=http://localhost:9000\nexport UAA_JWK_SECRET=dev-only-secret-please-change\njava -jar apps/uaa-server/target/uaa-server.jar\n```\n\n访问 `http://localhost:9000/admin/`，使用 `admin` / `Admin@12345` 登录（首次登录会提示修改密码）。\n\n## 工程结构\n\n- `modules/uaa-common` 统一响应、异常、工具\n- `modules/uaa-identity` 实体、仓储、领域服务\n- `modules/uaa-auth` SAS 配置、登录页、JWK、会话\n- `modules/uaa-admin` 管理 REST API\n- `modules/uaa-client-starter` 接入 SDK\n- `apps/uaa-server` 可执行服务\n- `apps/demo-app` 第三方接入测试应用\n- `ui` Vue 3 + Element Plus 控制台\n- `deploy` Docker Compose 与配置样例"
+      "stack": [
+        "Java"
+      ],
+      "quickStart": "",
+      "links": [],
+      "screenshot": "",
+      "screenshots": [],
+      "gallery": [],
+      "readme": "# data-manager\n\n> 基于 Spring Cloud 的数据管理后台微服务示例项目。\n\n## 项目简介\n\n`data-manager` 是一个采用微服务架构的数据管理后台，包含统一身份认证（SSO）、基础业务服务、任务调度服务以及基于 Spring Cloud Gateway（WebMVC）的 Web 入口示例。\n\n## 技术栈\n\n- **JDK**：Java 17\n- **构建工具**：Apache Maven 3.9+\n- **核心框架**：Spring Boot 4.1.0 / Spring Cloud 2025.1.2\n- **安全**：Spring Security / Spring Authorization Server / OAuth2 / JWT\n- **服务治理**：Netflix Eureka / Spring Cloud Gateway（WebMVC）/ Spring Cloud LoadBalancer\n- **数据层**：Spring Data JPA / Hibernate / PostgreSQL / Druid\n- **缓存与会话**：Redis / Redisson / Spring Session Redis\n- **模板引擎**：Thymeleaf\n- **工具库**：Lombok / MapStruct / EasyExcel / Apache POI / Apache Lucene / Gson / Guava\n- **加密**：BouncyCastle / Jasypt\n\n## 模块结构\n\n```text\ndata-manager/\n├── assist/          # 辅助工具库（Excel、索引、行数据处理）\n├── modules/         # 业务与公共模块（common、auth、base、security、sso、job、crypto）\n├── services/        # 可独立启动的微服务\n└── webs/            # Web 入口 / 网关\n```\n\n### assist：通用辅助工具\n\n| 模块 | artifactId | 说明 |\n| --- | --- | --- |\n| `assist/excel` | `assist-excel` | 基于 EasyExcel + Apache POI 封装的通用 Excel 导入导出工具，支持大文件读写。 |\n| `assist/indexing` | `assist-indexing` | 基于 Lucene 9.x + Ansj 中文分词的本地全文检索服务，提供索引构建与文本匹配能力。 |\n| `assist/rowdata-common` | `assist-rowdata-common` | 行式数据文件批处理抽象，定义统一的行数据读取/写入接口与模型。 |\n| `assist/rowdata-csv` | `assist-rowdata-csv` | CSV 行数据解析实现，基于 Apache Commons CSV。 |\n| `assist/rowdata-xls` | `assist-rowdata-xls` | Excel 行数据解析实现，基于 Apache POI。 |\n\n### modules/common：公共基础设施\n\n| 模块 | artifactId | 说明 |\n| --- | --- | --- |\n| `common/core` | `common-core` | 核心公共类，包含统一消息对象 `Message`、业务异常 `BusException`、常量与序列化工具。 |\n| `common/domain` | `common-domain` | 领域模型基类，如 `BaseDomain`，供 JPA 实体继承。 |\n| `common/base` | `common-base` | ORM 查询对象、分页模型、仓储接口契约等数据访问基础抽象。 |\n| `common/baseImpl` | `common-baseImpl` | 基础 Controller、BaseRepository、BaseServiceImpl 的通用实现。 |\n| `common/jackson` | `common-jackson` | 自定义 Jackson 序列化配置，包含 JDK8 / JSR310 日期时间模块扩展。 |\n| `common/jpa` | `common-jpa` | JPA 审计、自定义 `@Comment` 列注释扩展等持久层增强。 |\n| `common/remoteProxy` | `common-remote-proxy` | 基于 `smiley-http-proxy-servlet` 的 HTTP 代理封装，用于请求转发。 |\n| `common/service` | `common-service` | 统一响应包装与全局异常处理等 Web 层公共服务。 |\n\n### modules/crypto：加密与安全\n\n| 模块 | artifactId | 说明 |\n| --- | --- | --- |\n| `crypto/crypto-api` | `crypto-api` | 加密/签名 SPI 接口定义，如 `EncryptionProcessor`、`SignatureProcessor`。 |\n| `crypto/crypto-core` | `crypto-core` | 加密核心配置与通用客户端，依赖 Spring Security Crypto。 |\n| `crypto/crypto-helper` | `crypto-helper` | 基于 BouncyCastle 的 RSA 加解密工具，提供密钥管理、加密服务工厂等。 |\n| `crypto/crypto-jpa` | `crypto-jpa` | 字段级 JPA 加密 AOP，通过 `@EncryptField` / `@EncryptDomain` 等注解实现实体字段自动加解密。 |\n| `crypto/crypto-support` | `crypto-support` | 加密支持类，提供密码编码器等 Spring Security 相关扩展。 |\n| `crypto/crypto-web` | `crypto-web` | Web 请求签名验证过滤器，如登录签名校验、随机数防重放校验。 |\n\n### services：可启动服务\n\n| 服务 | 端口 | 说明 |\n| --- | --- | --- |\n| `server-registry` | 8761 | Eureka 注册中心 |\n| `server-sso` | 9000 | OAuth2 授权服务器 |\n| `server-base` | 9001 | 基础业务服务 |\n| `server-job` | 9002 | 任务调度服务 |\n\n### webs：Web 入口\n\n| 模块 | 端口 | 说明 |\n| --- | --- | --- |\n| `web-simple` | 8080 | 基于 Spring Cloud Gateway（WebMVC）+ OAuth2 Client + Thymeleaf 的示例入口 |\n\n## 环境准备\n\n至少配置以下环境变量（可放入 `env/.env`，通过 IDE 或 shell 导入）：\n\n```bash\nDATASOURCE_URL=jdbc:postgresql://localhost:5432/data_manager\nDATASOURCE_USERNAME=postgres\nDATASOURCE_PASSWORD=your_password\n\nREDIS_HOST=localhost\nREDIS_PORT=6379\nREDIS_DATABASE=0\nREDIS_PASSWORD=\n\nREAL_SSO_IP=127.0.0.1\nREAL_SSO_PORT=9000\nREAL_WEB_IP=127.0.0.1\nREAL_WEB_PORT=8080\n```\n\n## 快速开始\n\n### 1. 编译打包\n\n```bash\n# 全量编译并安装到本地仓库\nmvn clean install -DskipTests\n```\n\n### 2. 启动顺序\n\n建议按以下顺序启动服务：\n\n```bash\n# 1. 注册中心\nmvn -pl services/server-registry spring-boot:run\n\n# 2. SSO 授权服务\nmvn -pl services/server-sso spring-boot:run\n\n# 3. 基础业务服务 / 任务调度服务\nmvn -pl services/server-base spring-boot:run\nmvn -pl services/server-job spring-boot:run\n\n# 4. Web 入口\nmvn -pl webs/web-simple spring-boot:run\n```\n\n也可直接运行打包后的 fat-jar：\n\n```bash\njava -jar services/server-sso/target/server-sso-1.0.0-SNAPSHOT.jar\n```\n\n## 测试\n\n```bash\n# 运行全量测试\nmvn test\n\n# 运行单个模块测试\nmvn -pl modules/common/baseImpl test\n```\n\n> 当前项目测试覆盖率较低，大部分模块尚未补充单元测试。\n\n## 注意事项\n\n1. `env/.env` 与真实密码配置已被 `.gitignore` 忽略，**请勿**将敏感信息提交到仓库。\n2. 根 POM 使用 `${revision}` CI Friendly 版本，配合 `flatten-maven-plugin` 生成 `.flattened-pom.xml`，该文件无需提交。\n3. 开发时注意 `application-dev.yml` 中通过 `${DATASOURCE_PASSWORD}` 等环境变量注入敏感配置。\n\n## 相关文档\n\n- [`AGENTS.md`](AGENTS.md)：面向 AI 编程助手的项目导览与开发约定\n- [`DEPENDENCIES.md`](DEPENDENCIES.md)：根 POM 依赖详细说明\n",
+      "_source": "simplified"
+    },
+    {
+      "name": "web-manager",
+      "description": "svelte shadcn-svelte demo",
+      "url": "https://github.com/sucls/web-manager",
+      "homepage": "",
+      "language": "Svelte",
+      "languageColor": "#ff3e00",
+      "stars": 0,
+      "forks": 0,
+      "topics": [],
+      "updatedAt": "2026-06-26",
+      "tagline": "svelte shadcn-svelte demo",
+      "category": "前端工程",
+      "featured": false,
+      "highlights": [
+        "Creating a project",
+        "Developing",
+        "Building",
+        "Components"
+      ],
+      "stack": [
+        "Svelte"
+      ],
+      "quickStart": "",
+      "links": [],
+      "screenshot": "",
+      "screenshots": [],
+      "gallery": [],
+      "readme": "# sv\n\nEverything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).\n\n## Creating a project\n\nIf you're seeing this, you've probably already done this step. Congrats!\n\n```sh\n# create a new project\nnpx sv create my-app\n```\n\nTo recreate this project with the same configuration:\n\n```sh\n# recreate this project\npnpm dlx sv@0.16.1 create --template demo --types ts --add prettier eslint sveltekit-adapter=\"adapter:static\" mdsvex tailwindcss=\"plugins:forms\" --install pnpm web-manager\n```\n\n## Developing\n\nOnce you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:\n\n```sh\nnpm run dev\n\n# or start the server and open the app in a new browser tab\nnpm run dev -- --open\n```\n\n## Building\n\nTo create a production version of your app:\n\n```sh\nnpm run build\n```\n\nYou can preview the production build with `npm run preview`.\n\n> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.\n\n### Components\n\n```sh\n# UI基座\nnpm install shadcn-svelte\n#npm install @skeletonlabs/skeleton\n\n# 表格+表单\n#npm install @tanstack/svelte-table @tanstack/svelte-virtual sveltekit-superforms formsnap zod\nnpm install @tanstack/svelte-table@alpha @tanstack/svelte-virtual sveltekit-superforms formsnap zod\n\n# 拖拽建模/问卷设计\nnpm install @xyflow/svelte\n\n# 大屏图表\nnpm install layerchart echarts\n\n# 地图（开源MapLibre）\nnpm install svelte-maplibre\n\n# 认证权限\nnpm install better-auth @fire-shield/sveltekit\n\n# 接口请求\nnpm install sswr\n```\n",
+      "_source": "simplified"
     }
   ]
 }
