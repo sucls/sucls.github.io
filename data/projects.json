@@ -1,78 +1,77 @@
 {
   "_note": "由 Liora Bridge 更新；GitHub Actions 下次同步会覆盖为远端真实数据",
-  "_generatedAt": "2026-12-21T14:50:33",
+  "_generatedAt": "2026-12-21T15:32:43",
   "username": "sucls",
   "schema": "liora.project/v1",
   "projects": [
     {
       "name": "data-manager",
-      "description": "Spring、Spring Cloud、Spring Security、JPA 综合示例",
-      "tagline": "一套覆盖 Spring 全家桶的实战练习场",
-      "category": "后端架构",
+      "description": "前后端一体的数据管理平台：Spring Cloud 微服务后台 + SvelteKit 管理界面",
+      "tagline": "前后端一体的数据管理平台：Spring Cloud 微服务后台 + SvelteKit 管理界面",
+      "category": "全栈工程",
       "featured": true,
       "url": "https://github.com/sucls/data-manager",
       "homepage": "",
       "language": "Java",
-      "languageColor": "#b07219",
+      "languageColor": "#888888",
       "stars": 0,
       "forks": 0,
       "topics": [
         "spring-cloud",
-        "security",
-        "jpa"
+        "spring-security",
+        "sveltekit",
+        "data-platform"
       ],
-      "updatedAt": "2026-06-30",
+      "updatedAt": "",
       "highlights": [
-        "Spring Boot 应用骨架与分层结构",
-        "Spring Cloud 微服务治理与注册发现",
-        "Spring Security 认证授权链路",
-        "Spring Data JPA 持久层实践"
+        "后台微服务架构：Spring Boot 4.1 / Spring Cloud 2025.1.2，含 Eureka 注册中心、Gateway（WebMVC）与 LoadBalancer 服务治理",
+        "统一身份认证：基于 Spring Authorization Server 的 OAuth2 / JWT SSO，含 server-sso 授权服务与请求签名、防重放校验",
+        "六大业务能力：数据生产、数据管理、数据集、数据模型、数据适配器、数据可视化，覆盖数据全生命周期",
+        "前台管理界面：SvelteKit 2 + Svelte 5（Runes）+ TypeScript + Tailwind CSS v4 + shadcn-svelte，静态站点输出",
+        "通用工具链：EasyExcel/POI 导入导出、Lucene 中文全文检索、字段级 JPA 加密（@EncryptField）、WebSocket 消息推送与离线补偿",
+        "工程质量：Maven 多模块 + CI Friendly 版本、字段审计与统一响应、Playwright E2E 测试"
       ],
       "stack": [
-        "Spring Boot",
-        "Spring Cloud",
+        "Java 17",
+        "Spring Boot 4.1",
+        "Spring Cloud 2025.1.2",
         "Spring Security",
-        "Spring Data JPA"
+        "Spring Authorization Server",
+        "Spring Data JPA",
+        "PostgreSQL",
+        "Redis",
+        "Eureka",
+        "Spring Cloud Gateway",
+        "Thymeleaf",
+        "Maven",
+        "SvelteKit 2",
+        "Svelte 5",
+        "TypeScript",
+        "Tailwind CSS v4",
+        "shadcn-svelte",
+        "Vite 8",
+        "Playwright"
+      ],
+      "quickStart": "```bash\n# 前置：JDK 17、Maven 3.9+、PostgreSQL、Redis、Node 20+\n\n# 1) 全量编译\nmvn clean install -DskipTests\n\n# 2) 依次启动后台服务（先在 env/.env 配置数据源与 Redis）\nmvn -pl services/server-registry spring-boot:run   # 注册中心 :8761\nmvn -pl services/server-sso spring-boot:run        # SSO :9000\nmvn -pl services/server-base spring-boot:run       # 基础业务 :9001\nmvn -pl webs/web-simple spring-boot:run            # Web 入口 :8080\n\n# 3) 启动前台管理界面\ncd ui && npm install && npm run dev\n```\n\n环境变量模板见 `env/` 与 `ui/.env.example`；敏感配置（数据源口令等）已由 `.gitignore` 忽略。",
+      "links": [
+        {
+          "label": "前台需求文档",
+          "url": "https://github.com/sucls/data-manager/blob/master/ui/docs/requirements.md"
+        },
+        {
+          "label": "前台开发文档",
+          "url": "https://github.com/sucls/data-manager/blob/master/ui/docs/development.md"
+        },
+        {
+          "label": "架构说明",
+          "url": "https://github.com/sucls/data-manager/blob/master/ui/docs/architecture-diagram.md"
+        }
       ],
       "screenshot": "",
+      "screenshots": [],
       "gallery": [],
-      "links": [],
-      "quickStart": "",
-      "readme": "# data-manager\n\nSpring 全家桶综合练习项目。\n\n## 包含模块\n\n- Spring Boot\n- Spring Cloud\n- Spring Security\n- Spring Data JPA"
-    },
-    {
-      "name": "web-manager",
-      "description": "Svelte + shadcn-svelte 管理后台模板",
-      "tagline": "现代的、可组合的后台管理起点",
-      "category": "前端工程",
-      "featured": true,
-      "url": "https://github.com/sucls/web-manager",
-      "homepage": "",
-      "language": "Svelte",
-      "languageColor": "#ff3e00",
-      "stars": 0,
-      "forks": 0,
-      "topics": [
-        "svelte",
-        "shadcn",
-        "admin"
-      ],
-      "updatedAt": "2026-06-26",
-      "highlights": [
-        "基于 SvelteKit 的路由与服务端渲染",
-        "Tailwind CSS + shadcn-svelte 组件体系",
-        "面向后台场景的页面与布局范式"
-      ],
-      "stack": [
-        "SvelteKit",
-        "Tailwind CSS",
-        "shadcn-svelte"
-      ],
-      "screenshot": "",
-      "gallery": [],
-      "links": [],
-      "quickStart": "",
-      "readme": "# web-manager\n\n基于 Svelte + shadcn-svelte 的后台管理模板。\n\n## 技术栈\n\n- SvelteKit\n- Tailwind CSS\n- shadcn-svelte 组件库"
+      "readme": "# data-manager\n\n> 基于 Spring Cloud 的数据管理平台：后台为 Maven 多模块微服务，前台为位于 [`ui/`](ui/) 的 SvelteKit 管理界面。\n\n## 项目简介\n\n`data-manager` 是一个前后端一体的数据管理平台：\n\n- **后台**（根目录 `assist/`、`modules/`、`services/`、`webs/`）：采用微服务架构的数据管理后台，包含统一身份认证（SSO）、基础业务服务、任务调度服务、消息服务以及基于 Spring Cloud Gateway（WebMVC）的 Web 入口示例。\n- **前台**（`ui/`）：基于 SvelteKit 2 + Svelte 5 + Tailwind CSS v4 的管理后台 UI，面向数据生产、数据管理、数据集、数据模型、数据适配器、数据可视化六大业务模块，使用 `@sveltejs/adapter-static` 输出静态站点。\n\n## 目录结构\n\n```text\ndata-manager/\n├── assist/          # 辅助工具库（Excel、索引、行数据处理）\n├── modules/         # 业务与公共模块（common、auth、base、security、sso、job、crypto、notification）\n├── services/        # 可独立启动的微服务\n├── webs/            # Web 入口 / 网关\n├── ui/              # 前台管理界面（SvelteKit 2 + Svelte 5 + TypeScript + Tailwind CSS v4）\n│   ├── docs/        # 前台需求 / 开发 / 架构 / 规范 / 进度文档\n│   ├── src/         # 源码（lib + routes）\n│   ├── static/      # 静态资源\n│   └── tests/       # Playwright E2E 测试\n├── env/             # 本地环境变量（.env，已忽略）\n├── pom.xml          # 后台根 POM\n├── AGENTS.md        # 后台 AI 编程助手导览\n└── ui/AGENTS.md     # 前台 AI 编程助手导览\n```\n\n---\n\n# 一、后台（Spring Cloud 微服务）\n\n## 技术栈\n\n- **JDK**：Java 17\n- **构建工具**：Apache Maven 3.9+\n- **核心框架**：Spring Boot 4.1.0 / Spring Cloud 2025.1.2\n- **安全**：Spring Security / Spring Authorization Server / OAuth2 / JWT\n- **服务治理**：Netflix Eureka / Spring Cloud Gateway（WebMVC）/ Spring Cloud LoadBalancer\n- **数据层**：Spring Data JPA / Hibernate / PostgreSQL / Druid\n- **缓存与会话**：Redis / Redisson / Spring Session Redis\n- **模板引擎**：Thymeleaf\n- **工具库**：Lombok / MapStruct / EasyExcel / Apache POI / Apache Lucene / Gson / Guava\n- **加密**：BouncyCastle / Jasypt\n\n## 模块结构\n\n### assist：通用辅助工具\n\n| 模块                    | artifactId              | 说明                                                                            |\n| ----------------------- | ----------------------- | ------------------------------------------------------------------------------- |\n| `assist/excel`          | `assist-excel`          | 基于 EasyExcel + Apache POI 封装的通用 Excel 导入导出工具，支持大文件读写。     |\n| `assist/indexing`       | `assist-indexing`       | 基于 Lucene 9.x + Ansj 中文分词的本地全文检索服务，提供索引构建与文本匹配能力。 |\n| `assist/rowdata-common` | `assist-rowdata-common` | 行式数据文件批处理抽象，定义统一的行数据读取/写入接口与模型。                   |\n| `assist/rowdata-csv`    | `assist-rowdata-csv`    | CSV 行数据解析实现，基于 Apache Commons CSV。                                   |\n| `assist/rowdata-xls`    | `assist-rowdata-xls`    | Excel 行数据解析实现，基于 Apache POI。                                         |\n\n### modules/common：公共基础设施\n\n| 模块                | artifactId          | 说明                                                                                |\n| ------------------- | ------------------- | ----------------------------------------------------------------------------------- |\n| `common/core`       | `common-core`       | 核心公共类，包含统一消息对象 `Message`、业务异常 `BusException`、常量与序列化工具。 |\n| `common/domain`     | `common-domain`     | 领域模型基类，如 `BaseDomain`，供 JPA 实体继承。                                    |\n| `common/crud`       | `common-crud`       | CRUD 查询对象、分页模型、仓储接口契约等通用 CRUD 抽象。                             |\n| `common/crudImpl`   | `common-crudImpl`   | BaseController、BaseRepository、BaseServiceImpl 的通用 CRUD 实现。                  |\n| `common/serializer` | `common-serializer` | 自定义 Jackson 序列化配置，包含 JDK8 / JSR310 日期时间模块扩展。                    |\n| `common/jpa`        | `common-jpa`        | JPA 审计、自定义 `@Comment` 列注释扩展等持久层增强。                                |\n| `common/proxy`      | `common-proxy`      | 基于 `smiley-http-proxy-servlet` 的 HTTP 代理封装，用于请求转发。                   |\n| `common/service`    | `common-service`    | 统一响应包装与全局异常处理等 Web 层公共服务。                                       |\n\n### modules/crypto：加密与安全\n\n| 模块                    | artifactId       | 说明                                                                                        |\n| ----------------------- | ---------------- | ------------------------------------------------------------------------------------------- |\n| `crypto/crypto-api`     | `crypto-api`     | 加密/签名 SPI 接口定义，如 `EncryptionProcessor`、`SignatureProcessor`。                    |\n| `crypto/crypto-core`    | `crypto-core`    | 加密核心配置与通用客户端，依赖 Spring Security Crypto。                                     |\n| `crypto/crypto-helper`  | `crypto-helper`  | 基于 BouncyCastle 的 RSA 加解密工具，提供密钥管理、加密服务工厂等。                         |\n| `crypto/crypto-jpa`     | `crypto-jpa`     | 字段级 JPA 加密 AOP，通过 `@EncryptField` / `@EncryptDomain` 等注解实现实体字段自动加解密。 |\n| `crypto/crypto-support` | `crypto-support` | 加密支持类，提供密码编码器等 Spring Security 相关扩展。                                     |\n| `crypto/crypto-web`     | `crypto-web`     | Web 请求签名验证过滤器，如登录签名校验、随机数防重放校验。                                  |\n\n### modules/notification：消息\n\n| 模块                         | artifactId                   | 说明                                                                        |\n| ---------------------------- | ---------------------------- | --------------------------------------------------------------------------- |\n| `notification/message`       | `notification-message`       | 消息领域接口与 DTO，如 `MessageService`、`MessageQueryService`、`Message`。 |\n| `notification/messageImpl`   | `notification-messageImpl`   | WebSocket/STOMP 推送、JPA 持久化、离线补偿、REST 控制器实现。               |\n| `notification/messageClient` | `notification-messageClient` | 远程调用实现，业务服务引入后可通过接口向 `server-notification` 发送消息。   |\n\n### services：可启动服务\n\n| 服务                  | 端口 | 说明                               |\n| --------------------- | ---- | ---------------------------------- |\n| `server-registry`     | 8761 | Eureka 注册中心                    |\n| `server-sso`          | 9000 | OAuth2 授权服务器                  |\n| `server-base`         | 9001 | 基础业务服务                       |\n| `server-job`          | 9002 | 任务调度服务                       |\n| `server-notification` | 9003 | 消息服务（WebSocket + 消息持久化） |\n\n### webs：Web 入口\n\n| 模块         | 端口 | 说明                                                                      |\n| ------------ | ---- | ------------------------------------------------------------------------- |\n| `web-simple` | 8080 | 基于 Spring Cloud Gateway（WebMVC）+ OAuth2 Client + Thymeleaf 的示例入口 |\n\n## 消息服务使用说明\n\n业务服务发送消息：\n\n```xml\n<dependency>\n    <groupId>com.cycads.manager</groupId>\n    <artifactId>notification-messageClient</artifactId>\n    <version>${project.version}</version>\n</dependency>\n```\n\n```yaml\nmessage:\n  client:\n    server: server-notification\n```\n\n```java\n@Autowired\nprivate MessageService messageService;\n\npublic void sendToUser(String userId) {\n    messageService.send(Message.builder()\n            .title(\"系统通知\")\n            .content(\"您有一条新消息\")\n            .level(MessageLevel.INFO)\n            .targets(List.of(MessageTarget.builder()\n                    .type(MessageTargetType.USER)\n                    .value(userId)\n                    .build()))\n            .build());\n}\n```\n\n前端接收消息（SockJS + STOMP）：\n\n```javascript\nconst client = new StompJs.Client({\n  brokerURL: \"ws://localhost:8080/ws/notification\",\n  connectHeaders: { Authorization: \"Bearer \" + token },\n  onConnect: () => {\n    client.subscribe(\"/topic/notifications\", (msg) =>\n      show(JSON.parse(msg.body)),\n    );\n    client.subscribe(\"/user/queue/notifications\", (msg) =>\n      show(JSON.parse(msg.body)),\n    );\n    fetch(\"/api/notification/message/unread?roles=admin\")\n      .then((r) => r.json())\n      .then((list) => list.forEach(show));\n  },\n});\nclient.activate();\n```\n\n## 环境准备\n\n至少配置以下环境变量（可放入 `env/.env`，通过 IDE 或 shell 导入）：\n\n```bash\nDATASOURCE_URL=jdbc:postgresql://localhost:5432/data_manager\nDATASOURCE_USERNAME=postgres\nDATASOURCE_PASSWORD=your_password\n\nREDIS_HOST=localhost\nREDIS_PORT=6379\nREDIS_DATABASE=0\nREDIS_PASSWORD=\n\nREAL_SSO_IP=127.0.0.1\nREAL_SSO_PORT=9000\nREAL_WEB_IP=127.0.0.1\nREAL_WEB_PORT=8080\n```\n\n## 快速开始\n\n### 1. 编译打包\n\n```bash\n# 全量编译并安装到本地仓库\nmvn clean install -DskipTests\n```\n\n### 2. 启动顺序\n\n建议按以下顺序启动服务：\n\n```bash\n# 1. 注册中心\nmvn -pl services/server-registry spring-boot:run\n\n# 2. SSO 授权服务\nmvn -pl services/server-sso spring-boot:run\n\n# 3. 基础业务服务 / 任务调度服务\nmvn -pl services/server-base spring-boot:run\nmvn -pl services/server-job spring-boot:run\n\n# 4. Web 入口\nmvn -pl webs/web-simple spring-boot:run\n```\n\n也可启动消息服务：\n\n```bash\nmvn -pl services/server-notification spring-boot:run\n```\n\n也可直接运行打包后的 fat-jar：\n\n```bash\njava -jar services/server-sso/target/server-sso-1.0.0-SNAPSHOT.jar\n```\n\n## 测试\n\n```bash\n# 运行全量测试\nmvn test\n\n# 运行单个模块测试\nmvn -pl modules/common/crudImpl test\n```\n\n> 当前项目测试覆盖率较低，大部分模块尚未补充单元测试。\n\n## 注意事项\n\n1. `env/.env` 与真实密码配置已被 `.gitignore` 忽略，**请勿**将敏感信息提交到仓库。\n2. 根 POM 使用 `${revision}` CI Friendly 版本，配合 `flatten-maven-plugin` 生成 `.flattened-pom.xml`，该文件无需提交。\n3. 开发时注意 `application-dev.yml` 中通过 `${DATASOURCE_PASSWORD}` 等环境变量注入敏感配置。\n\n---\n\n# 二、前台 ui/（SvelteKit）\n\n## 技术栈\n\n| 类别           | 技术                                                                 |\n| -------------- | -------------------------------------------------------------------- |\n| 框架           | SvelteKit 2 + Svelte 5（强制 Runes 模式）                            |\n| 语言           | TypeScript（严格模式）                                               |\n| 样式           | Tailwind CSS v4 + `@tailwindcss/forms` + Sass                        |\n| 构建           | Vite 8 + `@sveltejs/adapter-static`（静态站点，默认输出 `ui/build`） |\n| UI 组件        | shadcn-svelte / bits-ui                                              |\n| 表格与虚拟滚动 | `@tanstack/svelte-table`、`@tanstack/svelte-virtual`                 |\n| 表单与校验     | sveltekit-superforms、formsnap、zod                                  |\n| 图表与地图     | ECharts、layerchart、`@antv/l7`、svelte-maplibre                     |\n| 流程 / 问卷    | `@xyflow/svelte`、survey-core / survey-js-ui                         |\n| 数据请求       | `@tanstack/svelte-query`、sswr                                       |\n| 质量工具       | ESLint、Prettier、svelte-check、Playwright                           |\n\n## 快速开始\n\n```bash\ncd ui\nnpm install\n\nnpm run dev          # 启动 Vite 开发服务器\nnpm run build        # 构建生产静态站点（输出到 ui/build）\nnpm run preview      # 预览生产构建\nnpm run check        # svelte-kit sync + svelte-check 类型检查\nnpm run lint         # prettier --check . && eslint .\nnpm run format       # 自动格式化\nnpm run test         # 运行 Playwright E2E 测试（复用系统 Chrome）\n```\n\n## 环境变量\n\n`.env` 已被忽略，可从 `ui/.env.example` 复制；客户端可见变量必须以 `PUBLIC_` 开头：\n\n| 变量                  | 说明                                               |\n| --------------------- | -------------------------------------------------- |\n| `PUBLIC_SYSTEM_TITLE` | 系统标题 / 顶部品牌名称                            |\n| `PUBLIC_API_BASE_URL` | API 基础域名；为空表示同源，生产环境可指向真实后端 |\n| `PUBLIC_API_PREFIX`   | 统一 API 前缀，默认 `/api`                         |\n\n## 目录结构\n\n```text\nui/\n├── docs/                          # 前台文档\n│   ├── requirements.md            # 需求文档\n│   ├── development.md             # 开发文档\n│   ├── architecture-diagram.md    # 架构说明\n│   ├── architecture-diagram.drawio# 架构图（draw.io）\n│   ├── conventions.md             # 开发规范总结\n│   └── progress.md                # 进度与变更记录\n├── src/\n│   ├── lib/\n│   │   ├── app-services/          # 领域服务实例（system、data-production、data-management 等）\n│   │   ├── app-types/             # 领域类型定义\n│   │   ├── common/                # 通用基础设施（http、service、query、code-map、data-struct）\n│   │   ├── components/            # 可复用基础组件（shadcn-svelte、tree-view 等）\n│   │   ├── page-components/       # 页面级组件（AppHeader、DataTable、DataForm、Field、survey、chart、map、dashboard 等）\n│   │   ├── page-styles/           # Tailwind 入口与全局样式\n│   │   ├── icons/ images/ hooks/ stores/ types/ utils/\n│   ├── routes/\n│   │   ├── (pages)/               # 标准页面路由（data-production、data-management、data-sets、data-models、data-adapters、data-visualization、sample、tool 等）\n│   │   ├── (window)/              # 窗口 / 弹窗式路由\n│   │   ├── api/                   # 本地 Mock API 路由\n│   │   ├── menu.json              # 应用菜单数据\n│   │   └── +layout.svelte         # 根布局\n│   └── app.html / app.d.ts\n├── static/                        # 静态资源（data-flow.svg、favicon.svg、robots.txt 等）\n├── tests/                         # Playwright E2E 测试\n├── .env.example\n├── p",
+      "_source": ".liora"
     },
     {
       "name": "portico",

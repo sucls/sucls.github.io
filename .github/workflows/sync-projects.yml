@@ -25,7 +25,7 @@ jobs:
           GH_USER: sucls
           EXCLUDE: sucls.github.io
           # 只展示白名单中的项目；留空则展示全部（排除 EXCLUDE）
-          WHITELIST: data-manager,web-manager,portico,wallora
+          WHITELIST: data-manager,portico,wallora
         run: |
           python3 << 'PYEOF'
           import json, os, re, urllib.request, base64
@@ -96,6 +96,18 @@ jobs:
               if len(data) < 100:
                   break
               page += 1
+
+          # 读取现有 projects.json，用于保留白名单内无法从公开 API 抓取的项目（如私有仓库 wallora）
+          pinned = []
+          if os.path.isfile('data/projects.json'):
+              try:
+                  with open('data/projects.json', encoding='utf-8') as ef:
+                      existing = json.load(ef)
+                  for p in existing.get('projects', []):
+                      if p.get('name') in whitelist:
+                          pinned.append(p)
+              except Exception:
+                  pass
 
           projects = []
           for repo in repos:
@@ -186,6 +198,12 @@ jobs:
                   'readme': readme[:12000],  # 限制长度避免文件过大
                   '_source': 'simplified' if simplified else '.liora'
               })
+
+          # 合并无法抓取的白名单项目（如私有仓库），沿用现有数据，避免下次同步丢失
+          fetched_names = {p['name'] for p in projects}
+          for p in pinned:
+              if p['name'] not in fetched_names:
+                  projects.append(p)
 
           from datetime import datetime, timezone
           output = {
