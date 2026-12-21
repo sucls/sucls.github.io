@@ -8,8 +8,6 @@ on:
     # 每天 UTC 02:00（北京时间 10:00）自动同步
     - cron: '0 2 * * *'
   workflow_dispatch:   # 允许在 Actions 页面手动触发
-  push:
-    branches: [main]   # 代码推送时也触发
 
 permissions:
   contents: write      # 需要写权限回写 projects.json
@@ -215,14 +213,5 @@ jobs:
             git push
           fi
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v4
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '.'
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      # 站点为纯静态文件，由 GitHub Pages 以 branch 模式从 main 根目录构建部署，
+      # 无需 actions/deploy-pages（该方式会与 branch 模式冲突导致失败）。
