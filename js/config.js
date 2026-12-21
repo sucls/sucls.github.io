@@ -36,7 +36,7 @@ const CONFIG = {
     ctaSecondary: { text: '在线工具', href: '#tools' },
     // 统计数字（也可由 Actions 自动覆盖）
     stats: [
-      { label: '精选项目', value: '3', suffix: '' },
+      { label: '精选项目', value: '4', suffix: '' },
       { label: '灵感记录', value: '12', suffix: '' },
       { label: '书签导航', value: '1123', suffix: '' },
       { label: '在线工具', value: '8', suffix: '' }

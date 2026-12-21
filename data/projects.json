@@ -1,103 +1,256 @@
 {
-  "_note": "此文件由 GitHub Actions 自动生成，请勿手动修改",
-  "_generatedAt": "2026-12-21T06:04:13.293017+00:00",
+  "_note": "由 Liora Bridge 更新；GitHub Actions 下次同步会覆盖为远端真实数据",
+  "_generatedAt": "2026-12-21T14:50:33",
   "username": "sucls",
   "schema": "liora.project/v1",
   "projects": [
     {
-      "name": "portico",
-      "description": "统一认证中心（UAA）",
-      "url": "https://github.com/sucls/portico",
-      "homepage": "",
-      "language": "Java",
-      "languageColor": "#b07219",
-      "stars": 0,
-      "forks": 0,
-      "topics": [],
-      "updatedAt": "2026-12-10",
-      "tagline": "统一认证中心（UAA）",
-      "category": "后端架构",
-      "featured": false,
-      "highlights": [
-        "1. 能力概览",
-        "2. 快速开始",
-        "2.1 本地运行",
-        "2.2 容器化运行",
-        "2.3 验证第三方接入（可选）"
-      ],
-      "stack": [
-        "Java"
-      ],
-      "quickStart": "",
-      "links": [],
-      "screenshot": "",
-      "screenshots": [],
-      "gallery": [],
-      "readme": "# Portico · 统一认证与授权平台\n\n> Portico（门廊）—— 多栋建筑共用的那道入口。对应到系统架构，就是所有业务系统共用的唯一身份入口。\n\nPortico 是一个独立部署的 OAuth 2.1 / OpenID Connect 认证中心，从 `data-manager` 的 SSO 能力中剥离业务代码重构而来，目标是让新系统\"注册即可接入\"，而不是\"改配置、重启、发密钥\"。\n\n---\n\n## 1. 能力概览\n\n| 能力 | 说明 |\n| --- | --- |\n| 统一账号 | 用户、组织、角色、权限码集中管理 |\n| 标准协议 | 授权码 + PKCE、客户端凭证、刷新令牌、设备码 |\n| OIDC | discovery、JWKS、ID Token、UserInfo、RP-Initiated Logout |\n| 联邦登录 | 身份代理（IdP Brokering）：Google / GitHub 等第三方身份源，见 `docs/05-第三方身份源接入设计.md` |\n| 应用管理 | 控制台注册应用，密钥仅在创建/重置时展示一次 |\n| 访问控制 | 应用级策略（全部用户 / 指定角色 / 指定用户）、IP 白名单 |\n| 登录防护 | 验证码策略、失败锁定、登录审计 |\n| 令牌治理 | JWT（RS256）、密钥轮换、吊销、内省 |\n| 会话治理 | Redis 共享会话、按用户检索、强制下线 |\n| 审计 | 登录日志、管理操作日志 |\n\n---\n\n## 2. 快速开始\n\n### 2.1 本地运行\n\n前置：JDK 17、Maven 3.9+、PostgreSQL 14+（推荐 16）、Redis 6+、Node 20+（仅构建控制台需要）。\n\n```bash\n# 1) 构建后端\nmvn clean install -DskipTests\n\n# 2) 构建管理控制台（产物自动写入 apps/uaa-server/src/main/resources/static/admin）\ncd ui && npm install && npm run build && cd ..\n\n# 3) 准备数据库\ncreatedb uaa\n\n# 4) 启动\nexport DATASOURCE_URL=jdbc:postgresql://localhost:5432/uaa\nexport DATASOURCE_USERNAME=postgres\nexport DATASOURCE_PASSWORD=postgres\nexport UAA_ISSUER=http://localhost:9000\nexport UAA_JWK_SECRET=dev-only-secret-please-change\njava -jar apps/uaa-server/target/uaa-server.jar\n```\n\n访问 `http://localhost:9000/admin/`，使用 `admin` / `Admin@12345` 登录（首次登录会提示修改密码）。\n\n控制台包含十个页面：概览、平台（应用门户）、应用管理、身份源、用户管理、角色与权限、组织架构、在线会话、审计日志、签名密钥。\n\n接口文档：登录后访问 `/swagger-ui.html`（OpenAPI JSON 位于 `/v3/api-docs`），生产环境可用 `springdoc.api-docs.enabled=false` 关闭。\n\n### 2.2 容器化运行\n\n```bash\ncd deploy\ncp .env.example .env      # 修改 UAA_ISSUER、UAA_JWK_SECRET、DB_PASSWORD\ndocker compose up -d --build\n```\n\n### 2.3 验证第三方接入（可选）\n\n`apps/demo-app` 是模拟的业务系统，用来验证“注册 → 登录 → 令牌 → 调用”整条链路。\n\n```bash\n# 1) 在控制台「应用管理」注册应用，类型选「服务端 Web」\n#    回调地址填 http://localhost:9200/login/oauth2/code/uaa\n#    保存创建后仅展示一次的 client_secret\n\n# 2) 启动测试应用\nSERVER_PORT=9200 \\\nUAA_ISSUER=http://localhost:9000 \\\nUAA_CLIENT_ID=demo-app \\\nUAA_CLIENT_SECRET=<上一步的密钥> \\\njava -jar apps/demo-app/target/demo-app.jar\n```\n\n打开 `http://localhost:9200/` 并登录，可看到：\n\n- 首页展示认证后的用户与角色（数据全部来自令牌，本应用没有用户库）\n- 「令牌与声明」展示全部 claims、ID Token 原文与访问令牌摘要\n- `/api/orders` 为 Bearer 保护的接口，无令牌返回 401\n- `/api/admin/stats` 要求 `ROLE_ADMIN`，非管理员令牌返回 403\n- 「服务间调用」演示 `client_credentials`，需另行配置 `UAA_SERVICE_CLIENT_ID` 与 `UAA_SERVICE_CLIENT_SECRET`（SERVICE 类型客户端）\n\n### 2.4 非 Spring 技术栈怎么接（可选）\n\n`apps/demo-third-party-node` 是给「不用 Spring」的第三方看的参考实现：Node.js 内置模块，零依赖，\n把 discovery、PKCE、换令牌、JWKS 验签、userinfo、单点登出全部手写，协议每一步都可见。\n\n```bash\ncd apps/demo-third-party-node\ncp .env.example .env.local     # 填注册得到的 CLIENT_ID / CLIENT_SECRET\nnpm start                      # http://localhost:9500\n```\n\n注册参数：`redirect_uri` = `http://localhost:9500/callback`，\n`post_logout_redirect_uris` = `http://localhost:9500/`，scope 含 `openid profile roles`。\n该目录不参与 Maven 构建，换成 Java / Python / Go 时按 `oauth.js` 里的报文改写即可。\n\nJava 团队看 `apps/demo-third-party-java`：Spring Boot（MVC + Thymeleaf），但**没有引 oauth2-client**，\n协议照样手写；它参与 Maven 构建，`java -jar` 即可运行。\n\n```bash\nmvn -DskipTests -pl apps/demo-third-party-java -am package\napps/demo-third-party-java/start.cmd        # 或 start.sh\n```\n\n---\n\n## 3. 工程结构\n\n```\nportico/\n├── pom.xml                     父 POM（Spring Boot 4.1.0 / Java 17）\n├── modules/\n│   ├── uaa-common/             统一响应、异常、工具\n│   ├── uaa-identity/           实体、仓储、领域服务（无 Web 依赖）\n│   ├── uaa-auth/               SAS 配置、登录页、同意页、JWK、会话\n│   ├── uaa-admin/              管理 REST API\n│   └── uaa-client-starter/     接入 SDK（OAuth2 登录 + 资源服务器）\n├── apps/uaa-server/            可执行服务（配置、Flyway、静态资源）\n├── apps/demo-app/              第三方接入测试应用（Spring 体系，验证登录、令牌、服务间调用）\n├── apps/demo-third-party-node/      非 Spring 技术栈接入示例（Node.js 零依赖，手写 OAuth/OIDC）\n├── apps/demo-third-party-java/ 同上，Spring Boot 版（不用 oauth2-client）\n├── ui/                         Vue 3 + Element Plus 控制台\n├── deploy/                     Docker Compose 与配置样例\n└── docs/                       分析、设计、计划、接入指南\n```\n\n命名说明：产品名 **Portico**，模块前缀 `uaa`（Unified Authentication & Authorization），包名 `com.cycads.uaa`。\n\n---\n\n## 4. 文档\n\n| 文档 | 内容 |\n| --- | --- |\n| `docs/01-现状分析与需求.md` | 原系统测绘、代码级问题清单、需求边界 |\n| `docs/02-系统设计.md` | 架构、数据模型、安全设计、接口契约、设计权衡 |\n| `docs/03-实施计划.md` | 里程碑、任务分解、迁移方案 |\n| `docs/04-接入指南.md` | 三种接入形态、配置样例、错误码 |\n| `docs/e2e-smoke.sh` | 端到端冒烟脚本（登录 → 授权码 + PKCE → 换令牌 → userinfo） |\n\n---\n\n## 5. 已知约束\n\n1. **公开客户端不签发刷新令牌**：Spring Authorization Server 7 的安全策略。SPA 使用较短访问令牌（默认 30 分钟）并通过 `prompt=none` 静默续期；若必须使用刷新令牌，请采用 BFF 模式（机密客户端）。\n2. **PostgreSQL 12 可用但不推荐**：Hibernate 7 最低支持 14，12 仅保证基本功能，生产请使用 14+。\n3. **SAS 协议表使用 `text` 列**：`oauth2_authorization*` 的字段类型需为 `text`，PostgreSQL 官方脚本注释已说明；勿改为 `bytea`。\n4. **会话序列化使用 JDK 方式**：跨版本滚动升级时旧会话失效，属预期行为。\n5. **管理控制台与认证服务同源**：当前为单体部署，管理面通过 `/admin/api/**` + `ROLE_ADMIN` 隔离；后续可拆分。\n",
-      "_source": "simplified"
-    },
-    {
       "name": "data-manager",
-      "description": "spring、 spring cloud、spring security、 jpa",
+      "description": "Spring、Spring Cloud、Spring Security、JPA 综合示例",
+      "tagline": "一套覆盖 Spring 全家桶的实战练习场",
+      "category": "后端架构",
+      "featured": true,
       "url": "https://github.com/sucls/data-manager",
       "homepage": "",
       "language": "Java",
       "languageColor": "#b07219",
       "stars": 0,
       "forks": 0,
-      "topics": [],
+      "topics": [
+        "spring-cloud",
+        "security",
+        "jpa"
+      ],
       "updatedAt": "2026-06-30",
-      "tagline": "spring、 spring cloud、spring security、 jpa",
-      "category": "后端架构",
-      "featured": false,
       "highlights": [
-        "项目简介",
-        "技术栈",
-        "模块结构",
-        "assist：通用辅助工具",
-        "modules/common：公共基础设施"
+        "Spring Boot 应用骨架与分层结构",
+        "Spring Cloud 微服务治理与注册发现",
+        "Spring Security 认证授权链路",
+        "Spring Data JPA 持久层实践"
       ],
       "stack": [
-        "Java"
+        "Spring Boot",
+        "Spring Cloud",
+        "Spring Security",
+        "Spring Data JPA"
       ],
-      "quickStart": "",
-      "links": [],
       "screenshot": "",
-      "screenshots": [],
       "gallery": [],
-      "readme": "# data-manager\n\n> 基于 Spring Cloud 的数据管理后台微服务示例项目。\n\n## 项目简介\n\n`data-manager` 是一个采用微服务架构的数据管理后台，包含统一身份认证（SSO）、基础业务服务、任务调度服务以及基于 Spring Cloud Gateway（WebMVC）的 Web 入口示例。\n\n## 技术栈\n\n- **JDK**：Java 17\n- **构建工具**：Apache Maven 3.9+\n- **核心框架**：Spring Boot 4.1.0 / Spring Cloud 2025.1.2\n- **安全**：Spring Security / Spring Authorization Server / OAuth2 / JWT\n- **服务治理**：Netflix Eureka / Spring Cloud Gateway（WebMVC）/ Spring Cloud LoadBalancer\n- **数据层**：Spring Data JPA / Hibernate / PostgreSQL / Druid\n- **缓存与会话**：Redis / Redisson / Spring Session Redis\n- **模板引擎**：Thymeleaf\n- **工具库**：Lombok / MapStruct / EasyExcel / Apache POI / Apache Lucene / Gson / Guava\n- **加密**：BouncyCastle / Jasypt\n\n## 模块结构\n\n```text\ndata-manager/\n├── assist/          # 辅助工具库（Excel、索引、行数据处理）\n├── modules/         # 业务与公共模块（common、auth、base、security、sso、job、crypto）\n├── services/        # 可独立启动的微服务\n└── webs/            # Web 入口 / 网关\n```\n\n### assist：通用辅助工具\n\n| 模块 | artifactId | 说明 |\n| --- | --- | --- |\n| `assist/excel` | `assist-excel` | 基于 EasyExcel + Apache POI 封装的通用 Excel 导入导出工具，支持大文件读写。 |\n| `assist/indexing` | `assist-indexing` | 基于 Lucene 9.x + Ansj 中文分词的本地全文检索服务，提供索引构建与文本匹配能力。 |\n| `assist/rowdata-common` | `assist-rowdata-common` | 行式数据文件批处理抽象，定义统一的行数据读取/写入接口与模型。 |\n| `assist/rowdata-csv` | `assist-rowdata-csv` | CSV 行数据解析实现，基于 Apache Commons CSV。 |\n| `assist/rowdata-xls` | `assist-rowdata-xls` | Excel 行数据解析实现，基于 Apache POI。 |\n\n### modules/common：公共基础设施\n\n| 模块 | artifactId | 说明 |\n| --- | --- | --- |\n| `common/core` | `common-core` | 核心公共类，包含统一消息对象 `Message`、业务异常 `BusException`、常量与序列化工具。 |\n| `common/domain` | `common-domain` | 领域模型基类，如 `BaseDomain`，供 JPA 实体继承。 |\n| `common/base` | `common-base` | ORM 查询对象、分页模型、仓储接口契约等数据访问基础抽象。 |\n| `common/baseImpl` | `common-baseImpl` | 基础 Controller、BaseRepository、BaseServiceImpl 的通用实现。 |\n| `common/jackson` | `common-jackson` | 自定义 Jackson 序列化配置，包含 JDK8 / JSR310 日期时间模块扩展。 |\n| `common/jpa` | `common-jpa` | JPA 审计、自定义 `@Comment` 列注释扩展等持久层增强。 |\n| `common/remoteProxy` | `common-remote-proxy` | 基于 `smiley-http-proxy-servlet` 的 HTTP 代理封装，用于请求转发。 |\n| `common/service` | `common-service` | 统一响应包装与全局异常处理等 Web 层公共服务。 |\n\n### modules/crypto：加密与安全\n\n| 模块 | artifactId | 说明 |\n| --- | --- | --- |\n| `crypto/crypto-api` | `crypto-api` | 加密/签名 SPI 接口定义，如 `EncryptionProcessor`、`SignatureProcessor`。 |\n| `crypto/crypto-core` | `crypto-core` | 加密核心配置与通用客户端，依赖 Spring Security Crypto。 |\n| `crypto/crypto-helper` | `crypto-helper` | 基于 BouncyCastle 的 RSA 加解密工具，提供密钥管理、加密服务工厂等。 |\n| `crypto/crypto-jpa` | `crypto-jpa` | 字段级 JPA 加密 AOP，通过 `@EncryptField` / `@EncryptDomain` 等注解实现实体字段自动加解密。 |\n| `crypto/crypto-support` | `crypto-support` | 加密支持类，提供密码编码器等 Spring Security 相关扩展。 |\n| `crypto/crypto-web` | `crypto-web` | Web 请求签名验证过滤器，如登录签名校验、随机数防重放校验。 |\n\n### services：可启动服务\n\n| 服务 | 端口 | 说明 |\n| --- | --- | --- |\n| `server-registry` | 8761 | Eureka 注册中心 |\n| `server-sso` | 9000 | OAuth2 授权服务器 |\n| `server-base` | 9001 | 基础业务服务 |\n| `server-job` | 9002 | 任务调度服务 |\n\n### webs：Web 入口\n\n| 模块 | 端口 | 说明 |\n| --- | --- | --- |\n| `web-simple` | 8080 | 基于 Spring Cloud Gateway（WebMVC）+ OAuth2 Client + Thymeleaf 的示例入口 |\n\n## 环境准备\n\n至少配置以下环境变量（可放入 `env/.env`，通过 IDE 或 shell 导入）：\n\n```bash\nDATASOURCE_URL=jdbc:postgresql://localhost:5432/data_manager\nDATASOURCE_USERNAME=postgres\nDATASOURCE_PASSWORD=your_password\n\nREDIS_HOST=localhost\nREDIS_PORT=6379\nREDIS_DATABASE=0\nREDIS_PASSWORD=\n\nREAL_SSO_IP=127.0.0.1\nREAL_SSO_PORT=9000\nREAL_WEB_IP=127.0.0.1\nREAL_WEB_PORT=8080\n```\n\n## 快速开始\n\n### 1. 编译打包\n\n```bash\n# 全量编译并安装到本地仓库\nmvn clean install -DskipTests\n```\n\n### 2. 启动顺序\n\n建议按以下顺序启动服务：\n\n```bash\n# 1. 注册中心\nmvn -pl services/server-registry spring-boot:run\n\n# 2. SSO 授权服务\nmvn -pl services/server-sso spring-boot:run\n\n# 3. 基础业务服务 / 任务调度服务\nmvn -pl services/server-base spring-boot:run\nmvn -pl services/server-job spring-boot:run\n\n# 4. Web 入口\nmvn -pl webs/web-simple spring-boot:run\n```\n\n也可直接运行打包后的 fat-jar：\n\n```bash\njava -jar services/server-sso/target/server-sso-1.0.0-SNAPSHOT.jar\n```\n\n## 测试\n\n```bash\n# 运行全量测试\nmvn test\n\n# 运行单个模块测试\nmvn -pl modules/common/baseImpl test\n```\n\n> 当前项目测试覆盖率较低，大部分模块尚未补充单元测试。\n\n## 注意事项\n\n1. `env/.env` 与真实密码配置已被 `.gitignore` 忽略，**请勿**将敏感信息提交到仓库。\n2. 根 POM 使用 `${revision}` CI Friendly 版本，配合 `flatten-maven-plugin` 生成 `.flattened-pom.xml`，该文件无需提交。\n3. 开发时注意 `application-dev.yml` 中通过 `${DATASOURCE_PASSWORD}` 等环境变量注入敏感配置。\n\n## 相关文档\n\n- [`AGENTS.md`](AGENTS.md)：面向 AI 编程助手的项目导览与开发约定\n- [`DEPENDENCIES.md`](DEPENDENCIES.md)：根 POM 依赖详细说明\n",
-      "_source": "simplified"
+      "links": [],
+      "quickStart": "",
+      "readme": "# data-manager\n\nSpring 全家桶综合练习项目。\n\n## 包含模块\n\n- Spring Boot\n- Spring Cloud\n- Spring Security\n- Spring Data JPA"
     },
     {
       "name": "web-manager",
-      "description": "svelte shadcn-svelte demo",
+      "description": "Svelte + shadcn-svelte 管理后台模板",
+      "tagline": "现代的、可组合的后台管理起点",
+      "category": "前端工程",
+      "featured": true,
       "url": "https://github.com/sucls/web-manager",
       "homepage": "",
       "language": "Svelte",
       "languageColor": "#ff3e00",
       "stars": 0,
       "forks": 0,
-      "topics": [],
+      "topics": [
+        "svelte",
+        "shadcn",
+        "admin"
+      ],
       "updatedAt": "2026-06-26",
-      "tagline": "svelte shadcn-svelte demo",
-      "category": "前端工程",
-      "featured": false,
       "highlights": [
-        "Creating a project",
-        "Developing",
-        "Building",
-        "Components"
+        "基于 SvelteKit 的路由与服务端渲染",
+        "Tailwind CSS + shadcn-svelte 组件体系",
+        "面向后台场景的页面与布局范式"
       ],
       "stack": [
-        "Svelte"
+        "SvelteKit",
+        "Tailwind CSS",
+        "shadcn-svelte"
       ],
-      "quickStart": "",
-      "links": [],
       "screenshot": "",
-      "screenshots": [],
       "gallery": [],
-      "readme": "# sv\n\nEverything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).\n\n## Creating a project\n\nIf you're seeing this, you've probably already done this step. Congrats!\n\n```sh\n# create a new project\nnpx sv create my-app\n```\n\nTo recreate this project with the same configuration:\n\n```sh\n# recreate this project\npnpm dlx sv@0.16.1 create --template demo --types ts --add prettier eslint sveltekit-adapter=\"adapter:static\" mdsvex tailwindcss=\"plugins:forms\" --install pnpm web-manager\n```\n\n## Developing\n\nOnce you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:\n\n```sh\nnpm run dev\n\n# or start the server and open the app in a new browser tab\nnpm run dev -- --open\n```\n\n## Building\n\nTo create a production version of your app:\n\n```sh\nnpm run build\n```\n\nYou can preview the production build with `npm run preview`.\n\n> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.\n\n### Components\n\n```sh\n# UI基座\nnpm install shadcn-svelte\n#npm install @skeletonlabs/skeleton\n\n# 表格+表单\n#npm install @tanstack/svelte-table @tanstack/svelte-virtual sveltekit-superforms formsnap zod\nnpm install @tanstack/svelte-table@alpha @tanstack/svelte-virtual sveltekit-superforms formsnap zod\n\n# 拖拽建模/问卷设计\nnpm install @xyflow/svelte\n\n# 大屏图表\nnpm install layerchart echarts\n\n# 地图（开源MapLibre）\nnpm install svelte-maplibre\n\n# 认证权限\nnpm install better-auth @fire-shield/sveltekit\n\n# 接口请求\nnpm install sswr\n```\n",
-      "_source": "simplified"
+      "links": [],
+      "quickStart": "",
+      "readme": "# web-manager\n\n基于 Svelte + shadcn-svelte 的后台管理模板。\n\n## 技术栈\n\n- SvelteKit\n- Tailwind CSS\n- shadcn-svelte 组件库"
+    },
+    {
+      "name": "portico",
+      "description": "独立部署的 OAuth 2.1 / OpenID Connect 统一认证中心，让新系统「注册即可接入」，而不是改配置、重启、发密钥。",
+      "tagline": "独立部署的 OAuth 2.1 / OpenID Connect 统一认证中心，让新系统「注册即可接入」，而不是改配置、重启、发密钥。",
+      "category": "身份安全",
+      "featured": true,
+      "url": "https://github.com/sucls/portico",
+      "homepage": "",
+      "language": "",
+      "languageColor": "#888888",
+      "stars": 0,
+      "forks": 0,
+      "topics": [],
+      "updatedAt": "2026-12-11",
+      "highlights": [
+        "统一身份治理：用户、组织、角色、权限码集中管理；19 条「资源:动作」权限码接口级 @PreAuthorize 校验，前端菜单与按钮按权限收敛",
+        "标准协议全覆盖：授权码 + PKCE、客户端凭证、刷新令牌、设备码；OIDC discovery、JWKS、ID Token、UserInfo、RP-Initiated Logout",
+        "联邦登录：身份代理（IdP Brokering）接入 Google / GitHub 等第三方身份源，支持账号绑定与解绑",
+        "应用与令牌治理：控制台注册应用、密钥仅创建/重置时展示一次；支持应用级策略、IP 白名单、JWT RS256、密钥轮换、吊销与内省",
+        "登录防护与审计：验证码策略、失败锁定、登录审计；Redis 共享会话、按用户检索、强制下线；短信/邮箱验证码登录按开关插拔",
+        "工程化设计：8 个后端模块 + 4 个示例应用，dev/prod 配置分层、Flyway 迁移、Docker Compose 部署、CDP 自动截图与端到端冒烟"
+      ],
+      "stack": [
+        "Java 17",
+        "Spring Boot 4.1",
+        "Spring Authorization Server",
+        "Spring Security",
+        "Spring Data JPA",
+        "Thymeleaf",
+        "Flyway",
+        "PostgreSQL",
+        "Redis",
+        "Vue 3",
+        "Element Plus",
+        "Vite",
+        "Maven",
+        "Docker Compose"
+      ],
+      "quickStart": "```bash\n# 前置：JDK 17、Maven 3.9+、PostgreSQL 14+、Redis 6+、Node 20+\n\n# 1) 构建后端\nmvn clean install -DskipTests\n\n# 2) 构建管理控制台（产物写入 apps/uaa-server/.../static/admin）\ncd ui && npm install && npm run build && cd ..\n\n# 3) 准备数据库\ncreatedb uaa\n\n# 4) 启动（默认 dev profile，数据源默认 postgres@localhost:5432/uaa）\njava -jar apps/uaa-server/target/uaa-server.jar\n\n# 容器化：cd deploy && cp .env.example .env && docker compose up -d --build\n```\n\n访问 `http://localhost:9000/admin/` 用管理员账号登录（首次登录强制修改密码）。生产环境请用 `SPRING_PROFILES_ACTIVE=prod` 并配置数据源、`UAA_ISSUER`、`UAA_JWK_SECRET`。接口文档：dev 下 `/swagger-ui.html`。",
+      "links": [
+        {
+          "label": "接入指南",
+          "url": "https://github.com/sucls/portico/blob/main/docs/04-%E6%8E%A5%E5%85%A5%E6%8C%87%E5%8D%97.md"
+        },
+        {
+          "label": "系统设计",
+          "url": "https://github.com/sucls/portico/blob/main/docs/02-%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1.md"
+        },
+        {
+          "label": "第三方身份源接入",
+          "url": "https://github.com/sucls/portico/blob/main/docs/05-%E7%AC%AC%E4%B8%89%E6%96%B9%E8%BA%AB%E4%BB%BD%E6%BA%90%E6%8E%A5%E5%85%A5%E8%AE%BE%E8%AE%A1.md"
+        }
+      ],
+      "screenshot": "https://raw.githubusercontent.com/sucls/portico/main/.liora/screenshots/01-dashboard.png",
+      "screenshots": [
+        {
+          "file": ".liora/screenshots/01-dashboard.png",
+          "url": "https://raw.githubusercontent.com/sucls/portico/main/.liora/screenshots/01-dashboard.png",
+          "caption": "工作台：应用门户与系统概览"
+        },
+        {
+          "file": ".liora/screenshots/02-users.png",
+          "url": "https://raw.githubusercontent.com/sucls/portico/main/.liora/screenshots/02-users.png",
+          "caption": "用户管理：用户列表与角色分配"
+        },
+        {
+          "file": ".liora/screenshots/03-roles.png",
+          "url": "https://raw.githubusercontent.com/sucls/portico/main/.liora/screenshots/03-roles.png",
+          "caption": "角色与权限：19 条权限码的细粒度授权"
+        },
+        {
+          "file": ".liora/screenshots/04-clients.png",
+          "url": "https://raw.githubusercontent.com/sucls/portico/main/.liora/screenshots/04-clients.png",
+          "caption": "应用管理：OAuth 客户端注册与密钥轮换"
+        },
+        {
+          "file": ".liora/screenshots/05-audit.png",
+          "url": "https://raw.githubusercontent.com/sucls/portico/main/.liora/screenshots/05-audit.png",
+          "caption": "审计日志：登录与管理操作留痕"
+        },
+        {
+          "file": ".liora/screenshots/06-login.png",
+          "url": "https://raw.githubusercontent.com/sucls/portico/main/.liora/screenshots/06-login.png",
+          "caption": "登录页：账号密码 / 短信 / 邮箱三种登录方式"
+        }
+      ],
+      "gallery": [
+        "https://raw.githubusercontent.com/sucls/portico/main/.liora/screenshots/01-dashboard.png",
+        "https://raw.githubusercontent.com/sucls/portico/main/.liora/screenshots/02-users.png",
+        "https://raw.githubusercontent.com/sucls/portico/main/.liora/screenshots/03-roles.png",
+        "https://raw.githubusercontent.com/sucls/portico/main/.liora/screenshots/04-clients.png",
+        "https://raw.githubusercontent.com/sucls/portico/main/.liora/screenshots/05-audit.png",
+        "https://raw.githubusercontent.com/sucls/portico/main/.liora/screenshots/06-login.png"
+      ],
+      "readme": "# Portico · 统一认证与授权平台\n\n> Portico（门廊）—— 多栋建筑共用的那道入口。对应到系统架构，就是所有业务系统共用的唯一身份入口。\n\nPortico 是一个独立部署的 OAuth 2.1 / OpenID Connect 认证中心，从 `data-manager` 的 SSO 能力中剥离业务代码重构而来，目标是让新系统\"注册即可接入\"，而不是\"改配置、重启、发密钥\"。\n\n---\n\n## 1. 能力概览\n\n| 能力 | 说明 |\n| --- | --- |\n| 统一账号 | 用户、组织、角色、权限码集中管理 |\n| 标准协议 | 授权码 + PKCE、客户端凭证、刷新令牌、设备码 |\n| OIDC | discovery、JWKS、ID Token、UserInfo、RP-Initiated Logout |\n| 联邦登录 | 身份代理（IdP Brokering）：Google / GitHub 等第三方身份源，见 `docs/05-第三方身份源接入设计.md` |\n| 应用管理 | 控制台注册应用，密钥仅在创建/重置时展示一次 |\n| 访问控制 | 应用级策略（全部用户 / 指定角色 / 指定用户）、IP 白名单 |\n| 管理权限 | 19 条 `资源:动作` 权限码，接口级校验（`@PreAuthorize`），控制台菜单与按钮按权限收敛 |\n| 登录防护 | 验证码策略、失败锁定、登录审计 |\n| 令牌治理 | JWT（RS256）、密钥轮换、吊销、内省 |\n| 会话治理 | Redis 共享会话、按用户检索、强制下线 |\n| 审计 | 登录日志、管理操作日志 |\n\n---\n\n## 2. 界面预览\n\n| 登录页（三种登录方式） | 工作台 |\n| --- | --- |\n| ![登录页](docs/images/06-login.png) | ![工作台](docs/images/01-dashboard.png) |\n\n| 用户管理 | 角色与权限 |\n| --- | --- |\n| ![用户管理](docs/images/02-users.png) | ![角色与权限](docs/images/03-roles.png) |\n\n| 应用管理 | 审计日志 |\n| --- | --- |\n| ![应用管理](docs/images/04-clients.png) | ![审计日志](docs/images/05-audit.png) |\n\n截图由 `docs/screenshots.mjs` 生成（CDP 无头截图，自动带上登录态）：\n\n```bash\n# 先启动服务，再执行\nnode docs/screenshots.mjs\n```\n\n---\n\n## 3. 快速开始\n\n### 3.1 本地运行\n\n前置：JDK 17、Maven 3.9+、PostgreSQL 14+（推荐 16）、Redis 6+、Node 20+（仅构建控制台需要）。\n\n```bash\n# 1) 构建后端\nmvn clean install -DskipTests\n\n# 2) 构建管理控制台（产物自动写入 apps/uaa-server/src/main/resources/static/admin）\ncd ui && npm install && npm run build && cd ..\n\n# 3) 准备数据库\ncreatedb uaa\n\n# 4) 启动（默认 dev profile，数据源默认 postgres@localhost:5432/uaa）\njava -jar apps/uaa-server/target/uaa-server.jar\n```\n\n本地不需要预先设任何环境变量。仅当本机口令/端口与默认值不同（默认口令 `123456`）时才覆盖：\n\n```bash\nDATASOURCE_PASSWORD=postgres java -jar apps/uaa-server/target/uaa-server.jar\n```\n\n访问 `http://localhost:9000/admin/`，使用 `admin` / `Admin@12345` 登录（首次登录会提示修改密码）。\n\n控制台包含十个页面：概览、平台（应用门户）、应用管理、身份源、用户管理、角色与权限、组织架构、在线会话、审计日志、签名密钥。\n\n接口文档：dev 下登录后访问 `/swagger-ui.html`（OpenAPI JSON 位于 `/v3/api-docs`）；`prod` profile 已默认关闭这两处入口。\n\n### 3.2 配置分层（dev / prod）\n\n配置拆成三个文件，`application.yml` 只保留不随环境变化的结构与业务参数：\n\n| 文件 | 用途 | 关键差异 |\n| --- | --- | --- |\n| `application.yml` | 公共配置 | 默认 `spring.profiles.active=dev` |\n| `application-dev.yml` | 本地开发 | 数据源默认 localhost、Thymeleaf 缓存关闭、静态资源不缓存、Swagger 开启、`com.cycads.uaa` 日志 DEBUG |\n| `application-prod.yml` | 生产部署 | 数据源 / `UAA_ISSUER` / `UAA_JWK_SECRET` 必填且无默认值、模板与静态资源走缓存、Swagger 关闭、优雅停机、日志按 50MB×30 滚动 |\n\n切换 profile：\n\n```bash\njava -jar apps/uaa-server/target/uaa-server.jar                       # 默认 dev\nSPRING_PROFILES_ACTIVE=prod java -jar apps/uaa-server/target/uaa-server.jar\n```\n\n`prod` 的必填项缺失时会直接启动失败（报 `'url' must start with \"jdbc\"` 之类），不会带着默认口令静默跑起来。\n\n> Thymeleaf 缓存：dev 已关闭，在 IDE 里运行（classpath 模式）改完模板刷新即可生效；直接跑 jar 时模板在包内，\n> 需要重新打包，或加 `--spring.thymeleaf.prefix=file:/绝对路径/modules/uaa-auth/src/main/resources/templates/`\n> 直接指向源码目录。\n\n### 3.3 容器化运行\n\n```bash\ncd deploy\ncp .env.example .env      # 修改 UAA_ISSUER、UAA_JWK_SECRET、DB_PASSWORD\ndocker compose up -d --build\n```\n\n镜像已把 `SPRING_PROFILES_ACTIVE=prod` 写死在 `Dockerfile`，compose 里也显式传入，所以容器一律走生产配置。\n\n### 3.4 控制台前端配置（`ui/.env`）\n\n前端不写死任何服务地址，全部由构建期变量注入（`ui/.env`，本地覆盖用 `ui/.env.local`）：\n\n| 变量 | 默认 | 说明 |\n| --- | --- | --- |\n| `VITE_UAA_BASE_URL` | 空 | 浏览器访问 uaa 的地址前缀。**留空表示与页面同源**，即由 uaa-server 托管 `/admin/`，这是默认也是推荐形态 |\n| `VITE_API_PREFIX` | `/admin/api` | 管理接口前缀，相对于 uaa 地址 |\n| `VITE_LOGIN_PATH` / `VITE_LOGOUT_PATH` | `/login` / `/logout` | 登录与登出路径 |\n| `VITE_CONSOLE_BASE` | `/admin/` | 前端路由基址，与 vite 的 `base` 同源，避免路由与接口错位 |\n| `UAA_PROXY_TARGET` | `http://localhost:9000` | **仅开发期**代理目标，不会被注入浏览器产物 |\n| `VITE_DEV_PORT` | `5173` | 开发服务器端口（`strictPort`，占用即报错，不会静默换端口） |\n\n只有 `VITE_` 前缀会进产物；`UAA_PROXY_TARGET` 走 `loadEnv` 的 Node 侧读取，内网地址不会泄露到浏览器。\n\n```bash\ncd ui\ncp .env .env.local     # 需要覆盖时（.env.local 不进版本库）\nnpm run dev            # http://localhost:5173/admin/\n```\n\n> **跨域部署的限制**：`VITE_UAA_BASE_URL` 指向另一个域名时，请求会变成跨域。会话 Cookie `UAA_SESSION`\n> 是 host-only 的，跨站不会携带，需要服务端同时开启 CORS 并把 Cookie 设为 `SameSite=None; Secure`；\n> 登录回跳的 `redirect` 也只接受站内路径。默认的同源托管形态没有这些问题。\n\n### 3.5 验证第三方接入（可选）\n\n`apps/demo-app` 是模拟的业务系统，用来验证“注册 → 登录 → 令牌 → 调用”整条链路。\n\n```bash\n# 1) 在控制台「应用管理」注册应用，类型选「服务端 Web」\n#    回调地址填 http://localhost:9200/login/oauth2/code/uaa\n#    保存创建后仅展示一次的 client_secret\n\n# 2) 启动测试应用\nSERVER_PORT=9200 \\\nUAA_ISSUER=http://localhost:9000 \\\nUAA_CLIENT_ID=demo-app \\\nUAA_CLIENT_SECRET=<上一步的密钥> \\\njava -jar apps/demo-app/target/demo-app.jar\n```\n\n打开 `http://localhost:9200/` 并登录，可看到：\n\n- 首页展示认证后的用户与角色（数据全部来自令牌，本应用没有用户库）\n- 「令牌与声明」展示全部 claims、ID Token 原文与访问令牌摘要\n- `/api/orders` 为 Bearer 保护的接口，无令牌返回 401\n- `/api/admin/stats` 要求 `ROLE_ADMIN`，非管理员令牌返回 403\n- 「服务间调用」演示 `client_credentials`，需另行配置 `UAA_SERVICE_CLIENT_ID` 与 `UAA_SERVICE_CLIENT_SECRET`（SERVICE 类型客户端）\n\n### 3.6 非 Spring 技术栈怎么接（可选）\n\n`apps/demo-third-party-node` 是给「不用 Spring」的第三方看的参考实现：Node.js 内置模块，零依赖，\n把 discovery、PKCE、换令牌、JWKS 验签、userinfo、单点登出全部手写，协议每一步都可见。\n\n```bash\ncd apps/demo-third-party-node\ncp .env.example .env.local     # 填注册得到的 CLIENT_ID / CLIENT_SECRET\nnpm start                      # http://localhost:9500\n```\n\n注册参数：`redirect_uri` = `http://localhost:9500/callback`，\n`post_logout_redirect_uris` = `http://localhost:9500/`，scope 含 `openid profile roles`。\n该目录不参与 Maven 构建，换成 Java / Python / Go 时按 `oauth.js` 里的报文改写即可。\n\nJava 团队看 `apps/demo-third-party-java`：Spring Boot（MVC + Thymeleaf），但**没有引 oauth2-client**，\n协议照样手写；它参与 Maven 构建，`java -jar` 即可运行。\n\n```bash\nmvn -DskipTests -pl apps/demo-third-party-java -am package\napps/demo-third-party-java/start.cmd        # 或 start.sh\n```\n\n---\n\n## 4. 工程结构\n\n```\nportico/\n├── pom.xml                     父 POM（Spring Boot 4.1.0 / Java 17）\n├── modules/\n│   ├── uaa-common/             统一响应、异常、工具\n│   ├── uaa-identity/           实体、仓储、领域服务（无 Web 依赖）\n│   ├── uaa-auth-common/        登录方式扩展点契约（贡献者、处理器、用户装载）\n│   ├── uaa-auth/               SAS 配置、登录页、同意页、JWK、会话\n│   ├── uaa-auth-sms/           短信验证码登录（可选能力，开关控制）\n│   ├── uaa-auth-email/         邮箱验证码登录（可选能力，开关控制）\n│   ├── uaa-admin/              管理 REST API\n│   └── uaa-client-starter/     接入 SDK（OAuth2 登录 + 资源服务器）\n├── apps/uaa-server/            可执行服务（配置、Flyway、静态资源）\n├── apps/demo-app/              第三方接入测试应用（Spring 体系，验证登录、令牌、服务间调用）\n├── apps/demo-third-party-node/      非 Spring 技术栈接入示例（Node.js 零依赖，手写 OAuth/OIDC）\n├── apps/demo-third-party-java/ 同上，Spring Boot 版（不用 oauth2-client）\n├── ui/                         Vue 3 + Element Plus 控制台\n├── deploy/                     Docker Compose 与配置样例\n└── docs/                       分析、设计、计划、接入指南\n```\n\n命名说明：产品名 **Portico**，模块前缀 `uaa`（Unified Authentication & Authorization），包名 `com.cycads.uaa`。\n\n---\n\n## 5. 权限模型\n\n权限码形如 `资源:动作`，动作只有读与写两类——不按 HTTP 方法拆，避免权限码随接口数量膨胀。\n\n| 资源 | 读 | 写 |\n| --- | --- | --- |\n| 用户 | `user:read` | `user:write`（含重置密码、启停、解锁、分配角色） |\n| 角色 | `role:read` | `role:write`（含分配权限） |\n| 权限字典 | `permission:read` | `permission:write` |\n| 应用 | `client:read` | `client:write`（含轮换密钥） |\n| 组织 | `org:read` | `org:write` |\n| 身份源 | `idp:read` | `idp:write`（含解绑身份） |\n| Scope | `scope:read` | `scope:write` |\n| 审计 | `audit:read` | — |\n| 在线会话 | `session:read` | `session:write`（强制下线） |\n| 签名密钥 | `key:read` | `key:write`（轮换） |\n\n三条实现约定：\n\n1. **接口级校验**：控制器方法上的 `@PreAuthorize(\"hasAuthority('user:read')\")`，而不是按路径匹配。\n   路径规则一旦改名就静默失效，而注解与接口同文件，评审时看得见。\n2. **权限聚合按应用维度收敛**：角色与权限都带 `app_id`（空=全局，否则应用私有）。\n   平台身份（控制台、会话）只计算「全局角色 + 全局权限」，不把应用私有角色的权限并进来——\n   否则用户在 A 应用登录会带着 B 应用的私有权限码，既是越权也让令牌膨胀。\n3. **前端只做收敛，不做安全**：菜单与写操作按权限码隐藏，拦截仍在服务端；\n   无权访问返回 403（`AccessDeniedException` 由对应的 `@RestControllerAdvice` 显式处理，\n   不处理会变成 500，把「没有权限」报成「服务出错」）。\n\n内置 `ADMIN` 角色通过 `V6__permissions.sql` 获得全部权限；自定义角色需要显式分配。\n会话中的权限在建立会话时装载，**调整权限后需重新登录**才会生效。\n\n---\n\n## 6. 文档\n\n| 文档 | 内容 |\n| --- | --- |\n| `docs/01-现状分析与需求.md` | 原系统测绘、代码级问题清单、需求边界 |\n| `docs/02-系统设计.md` | 架构、数据模型、安全设计、接口契约、设计权衡 |\n| `docs/03-实施计划.md` | 里程碑、任务分解、迁移方案 |\n| `docs/04-接入指南.md` | 三种接入形态、配置样例、错误码 |\n| `docs/05-第三方身份源接入设计.md` | 联邦登录：身份源配置、账号绑定、回调 |\n| `docs/06-登录方式扩展计划.md` | 登录方式矩阵、分期计划、测试清单 |\n| `docs/07-短信验证码登录.md` | 短信登录：通道 SPI、接口、限流与审计 |\n| `docs/08-邮箱验证码登录.md` | 邮箱登录：通道 SPI、SMTP、防枚举与校验策略 |\n| `docs/screenshots.mjs` | 控制台截图脚本（CDP，供 README 配图） |\n| `docs/e2e-smoke.sh` | 端到端冒烟脚本（登录 → 授权码 + PKCE → 换令牌 → userinfo） |\n\n---\n\n## 7. 已知约束\n\n1. **公开客户端不签发刷新令牌**：Spring Authorization Server 7 的安全策略。SPA 使用较短访问令牌（默认 30 分钟）并通过 `prompt=none` 静默续期；若必须使用刷新令牌，请采用 BFF 模式（机密客户端）。\n2. **PostgreSQL 12 可用但不推荐**：Hibernate 7 最低支持 14，12 仅保证基本功能，生产请使用 14+。\n3. **SAS 协议表使用 `text` 列**：`oauth2_authorization*` 的字段类型需为 `text`，PostgreSQL 官方脚本注释已说明；勿改为 `bytea`。\n4. **会话序列化使用 JDK 方式**：跨版本滚动升级时旧会话失效，属预期行为。\n5. **管理控制台与认证服务同源**：当前为单体部署，管理面通过 `/admin/api/**` + 权限码隔离；后续可拆分。\n6. **权限调整需重新登录**：会话中的权限在建立会话时装载，改完角色权限后旧会话仍持有旧权限，直到过期或下次登录。\n",
+      "_source": ".liora"
+    },
+    {
+      "name": "wallora",
+      "description": "从 CC0 / 自有 AI 壁纸的采集入库与内容运营，到 Web 画廊、17 幕观赏特效和 Flutter 安卓端的一体化壁纸平台。",
+      "tagline": "从 CC0 / 自有 AI 壁纸的采集入库与内容运营，到 Web 画廊、17 幕观赏特效和 Flutter 安卓端的一体化壁纸平台。",
+      "category": "后端架构",
+      "featured": true,
+      "url": "https://github.com/sucls/wallora",
+      "homepage": "",
+      "language": "",
+      "languageColor": "#888888",
+      "stars": 0,
+      "forks": 0,
+      "topics": [],
+      "updatedAt": "",
+      "highlights": [
+        "Spring Boot 4.2 多模块后端：JWT + RBAC、内容库、命名词库、声明式图源采集与入库校验组件链",
+        "存储可在线切换：本地磁盘与 S3 兼容对象存储（R2 / OSS / COS / MinIO）配置、探测、同步与即时切换",
+        "管理端 12 项运营菜单：工作台、图片库、分类标签、命名词库、首页主视觉、图源、采集任务、校验组件、用户角色与存储管理",
+        "用户端壁纸画廊：极光瀑布、探索筛选、灯箱详情与收藏，内置「幻映秀场」17 种沉浸式观赏特效",
+        "Flutter 安卓端：瀑布流、大类 / 小类筛选、全屏查看、收藏与登录、保存相册、设壁纸、主题背景、头像与悬浮导航，支持应用内检查更新",
+        "工程化与文档：Flyway V1–V15（33 表，模块前缀）、ArchUnit 依赖约束、Playwright UI 冒烟、Mermaid 架构 / 流程图与 17000–17099 端口规范"
+      ],
+      "stack": [
+        "Java 17",
+        "Spring Boot 4.2",
+        "Spring Security",
+        "Spring Data JPA",
+        "Flyway",
+        "PostgreSQL",
+        "Maven",
+        "React 19",
+        "Vite 8",
+        "TypeScript",
+        "Ant Design",
+        "TanStack Query",
+        "Flutter",
+        "Dart",
+        "Playwright",
+        "nginx",
+        "Docker"
+      ],
+      "quickStart": "```bash\n# 1. 数据库（二选一）：本机 PostgreSQL（5432）或 Docker Compose（5433）\n# docker compose -f deploy/compose/docker-compose.yml up -d\n\n# 2. 配置\ncp .env.example .env\n\n# 3. 构建并启动服务端（默认 17080，Flyway 自动迁移 V1–V15）\nmvn -B -DskipTests install\ncd apps/server && mvn spring-boot:run\n\n# 4. 自检\ncurl http://localhost:17080/api/v1/ping\n\n# 5. 管理端（17000 端口）\ncd apps/admin-web && npm install && npm run gen:api && npm run dev\n\n# 6. 用户端（17001 端口）\ncd apps/portal-web && npm install && npm run gen:api && npm run dev\n\n# 7. 安卓端（可选）\ncd apps/mobile && flutter pub get && flutter run\n```",
+      "links": [],
+      "screenshot": "https://raw.githubusercontent.com/sucls/wallora/master/.liora/screenshots/01-home.png",
+      "screenshots": [
+        {
+          "file": ".liora/screenshots/01-home.png",
+          "url": "https://raw.githubusercontent.com/sucls/wallora/master/.liora/screenshots/01-home.png",
+          "caption": "用户端首页：主视觉、极光瀑布与壁纸统计"
+        },
+        {
+          "file": ".liora/screenshots/02-detail.png",
+          "url": "https://raw.githubusercontent.com/sucls/wallora/master/.liora/screenshots/02-detail.png",
+          "caption": "图片详情灯箱：分辨率、标签、许可信息与下载入口"
+        },
+        {
+          "file": ".liora/screenshots/03-explore.png",
+          "url": "https://raw.githubusercontent.com/sucls/wallora/master/.liora/screenshots/03-explore.png",
+          "caption": "探索页：分类筛选、搜索与瀑布流壁纸"
+        },
+        {
+          "file": ".liora/screenshots/04-stage.png",
+          "url": "https://raw.githubusercontent.com/sucls/wallora/master/.liora/screenshots/04-stage.png",
+          "caption": "幻映秀场：17 种沉浸式壁纸观赏特效"
+        },
+        {
+          "file": ".liora/screenshots/05-admin.png",
+          "url": "https://raw.githubusercontent.com/sucls/wallora/master/.liora/screenshots/05-admin.png",
+          "caption": "管理端工作台：采集批次、图库概览与图源状态"
+        }
+      ],
+      "gallery": [
+        "https://raw.githubusercontent.com/sucls/wallora/master/.liora/screenshots/01-home.png",
+        "https://raw.githubusercontent.com/sucls/wallora/master/.liora/screenshots/02-detail.png",
+        "https://raw.githubusercontent.com/sucls/wallora/master/.liora/screenshots/03-explore.png",
+        "https://raw.githubusercontent.com/sucls/wallora/master/.liora/screenshots/04-stage.png",
+        "https://raw.githubusercontent.com/sucls/wallora/master/.liora/screenshots/05-admin.png"
+      ],
+      "readme": "# Wallora\n\nCC0 艺术 / 天文 / 极简壁纸平台。后端为 Spring Boot 4.2 多模块工程（JDK 17），管理端与用户端为 React Web，安卓端为 Flutter（Android MVP 第一版）。\n\n**文档入口**：\n\n- [文档中心 `docs/README.md`](./docs/README.md) —— 阅读顺序与文档地图\n- [产品与开发方案](./docs/product/plan.md) —— 唯一开发依据（v1.4.47）\n- [架构总览](./docs/architecture/overview.md) —— 架构图、模块依赖、部署拓扑、ER 图\n- [核心流程图](./docs/architecture/flows.md) —— 鉴权、采集入库、标题命名、存储切换、图片删除、前台访问\n- [变更记录](./docs/CHANGELOG.md)\n\n影响架构、数据模型、授权边界的改动，先补 `docs/architecture/ADR-*.md` 再改代码。\n\n## 架构一览\n\n```mermaid\nflowchart LR\n  P[\"用户端 portal-web<br/>React 19 · :17001\"] --> API\n  A[\"管理端 admin-web<br/>React 19 + antd 6 · :17000\"] --> API\n  subgraph Server[\"apps/server · Spring Boot 4.2 · :17080\"]\n    API[\"REST 接口<br/>/api/v1/** · /api/admin/** · /files/**\"] --> SEC[\"Spring Security<br/>JWT + RBAC 权限拦截\"] --> BIZ[\"业务模块<br/>account · content · pipeline · ingest · storage · quota · common\"]\n  end\n  BIZ --> DB[(\"PostgreSQL<br/>:5432\")]\n  BIZ --> OBJ[\"对象存储<br/>本地 data/ 或 S3 兼容 R2/OSS/COS/MinIO\"]\n  BIZ --> SRC[\"上游图源<br/>Cleveland / NASA / Met<br/>声明式 API / 站点 / 目录\"]\n```\n\n> 更详细的模块依赖、单机部署拓扑、数据模型 ER 见图表版 [架构总览](./docs/architecture/overview.md)；核心流程见 [流程图](./docs/architecture/flows.md)。\n\n## 工程坐标\n\n```xml\n<groupId>com.cycads.app</groupId>\n<artifactId>wallora</artifactId>\n<version>1.0.0-SNAPSHOT</version>\n```\n\n根 POM 不继承 `spring-boot-starter-parent`，改为导入 `spring-boot-dependencies` BOM（`4.2.0`）；插件版本在 `pluginManagement` 中锁定。\n\n## 目录：应用与模块分离\n\n```\nwallora/\n├─ apps/                    # 可独立构建、独立部署的应用\n│  ├─ server/               # Spring Boot 启动装配（配置、接口、Flyway 迁移）\n│  ├─ admin-web/            # 后台管理端 React + Ant Design Pro\n│  ├─ portal-web/           # PC 用户端 React + Vite\n│  └─ mobile/               # 安卓端 Flutter（Android MVP，`flutter analyze/test/build apk` 通过）\n├─ modules/                 # 后端业务模块，一个模块一个限界上下文\n│  ├─ wallora-common/       # 统一响应、错误码、异常基类\n│  ├─ wallora-storage/      # 存储抽象（本地磁盘 / S3 兼容 + 在线切换与同步）\n│  ├─ wallora-account/      # 账号、设备、JWT、RBAC\n│  ├─ wallora-content/      # 图片、分类、标签、合集、收藏、标题词库\n│  ├─ wallora-ingest/       # 采集适配器（api / site / directory 声明式）\n│  ├─ wallora-pipeline/     # 入库编排、批次/条目状态机、校验组件链、MapStruct\n│  └─ wallora-quota/        # 配额与权益判定\n├─ contracts/               # OpenAPI 与前端类型生成\n├─ deploy/                  # compose / 部署配置\n├─ data/                    # 本地图片存储与种子素材，不入 Git\n├─ docs/                    # 文档中心（product / architecture / api）\n├─ tools/                   # 一次性验证脚本，不参与构建\n└─ USERS.md                 # 本地账号备忘（未入库）\n```\n\n**依赖方向（构建期由 ArchUnit 强制）**：\n\n```\napps/server ──> wallora-pipeline ──> wallora-ingest\n                    │                wallora-content\n                    │                wallora-storage\n                    └──────────────> wallora-common\napps/server ──> wallora-account / wallora-quota / wallora-content / wallora-storage / wallora-ingest\n```\n\n- 下层模块不得反向依赖 `wallora-pipeline`；`ingest` 不得依赖 `content` / `account` / `quota` / `storage`\n- 跨模块只通过对方暴露的服务或 DTO，不直接注入对方仓储；实体不出模块边界\n- 映射走 MapStruct（`ImageDraftMapper`），不手写逐字段拷贝\n- 实体只用 Lombok `@Getter` + `@NoArgsConstructor(PROTECTED)`，状态变更走领域方法\n- 单方法不超过 50 行；枚举以小写入库（`ImageStatusConverter` 等）\n- 声明式适配器配置：YAML（`wallora.ingest.sites` / `apis`）与库内 `ingest_sources.config` 同构，优先级「库内 > YAML > 代码 Bean」\n\n## 环境要求\n\n| 组件 | 版本 | 说明 |\n|---|---|---|\n| JDK | 17（LTS） | Spring Boot 4.x 基线 |\n| Maven | 3.9+ | 多模块构建 |\n| Node | 22 LTS | 管理端 / 用户端 |\n| PostgreSQL | 12+（本机）或 16（Docker） | 默认连接本机 `localhost:5432` |\n| Docker | 可选 | 仅在使用 compose 起 PG（5433）/ Redis（6379）时需要 |\n\n## 快速开始\n\n```bash\n# 1. 数据库（二选一）\n#    A) 本机 PostgreSQL（默认）：在 localhost:5432 准备库 wallora、用户 wallora/wallora\n#    B) Docker compose：PG 映射到 5433、Redis 6379；需把 .env 的 WALLORA_DB_URL 改成 5433\n# docker compose -f deploy/compose/docker-compose.yml up -d\n\n# 2. 配置\ncp .env.example .env\n\n# 3. 构建 + 启动（Flyway 自动建表 / 迁移 V1–V15）\nmvn -B -DskipTests install\ncd apps/server && mvn spring-boot:run\n\n# 4. 装配自检\ncurl http://localhost:17080/api/v1/ping\n\n# 5. 管理端前端（另开终端，访问 http://localhost:17000，不要用 127.0.0.1 以免被 CORS 拒绝）\ncd apps/admin-web && npm install && npm run gen:api && npm run dev\n\n# 6. 用户端前端（另开终端，访问 http://localhost:17001）\ncd apps/portal-web && npm install && npm run gen:api && npm run dev\n```\n\n> 需要调用管理端接口时，在 `.env` 中设置 `WALLORA_ADMIN_EMAIL` 与 `WALLORA_ADMIN_PASSWORD` 后重启，首次启动会创建 admin 账号；再通过 `POST /api/v1/auth/login` 获取令牌，见 `docs/api/auth.md`。\n>\n> **本地演示素材**：启动服务端时加 `WALLORA_SEED_LOCAL_ENABLED=true` 与 `WALLORA_SEED_LOCAL_DIR=...`，`LocalSeedRunner` 会把本地种子图导入为上架公开图片（来源 `local-ai`，幂等、默认关闭、生产禁用）。`data/` 已忽略提交。\n\n## 数据持久化与上云\n\n- 服务端进程无状态，持久数据只有「**PostgreSQL + 对象存储**」；图片原图与 raw 默认存 `WALLORA_STORAGE_ROOT`（`data/`），也可改用 S3 兼容对象存储（env `WALLORA_STORAGE_PROVIDER=s3`，或在管理端「存储管理」在线切到 R2/OSS/COS/MinIO 并幂等同步本地文件）。\n- 当前开发环境：本机 PostgreSQL 12（`localhost:5432`），由 Docker PG 16（5433）迁移而来，`pg_dump` 导入后 33 张表行数校验一致；Redis 改为本机常驻（应用暂未使用）。如使用 compose，数据落在具名卷 `pgdata` / `redisdata`，只有 `docker compose down -v` 会清空。\n- 上云部署要点：\n  1. 数据库用云托管 PostgreSQL（或独立 PG + 持久磁盘），注入 `WALLORA_DB_URL` / `WALLORA_DB_USER` / `WALLORA_DB_PASSWORD`；\n  2. 迁移数据：`pg_dump -h localhost -p 5432 -U wallora wallora > wallora.sql`，云端 `psql` 导入；空库启动时 Flyway 自动建表（V1–V15）；\n  3. 生产必填：`WALLORA_AUTH_SECRET`（≥32 位随机串）、`WALLORA_SIGN_SECRET`、`WALLORA_CORS_ORIGINS`、管理员引导账号；生产禁用 `WALLORA_SEED_LOCAL_ENABLED`；\n  4. 多副本部署时定时采集调度（`wallora.ingest.schedule.enabled`）只开一个实例或外部触发；\n  5. 数据库定期快照或 `pg_dump` 备份；本地磁盘存储模式必须挂持久卷。\n\n## 当前进度\n\n- 阶段 1 主体已落地：服务端 + 管理端 + 用户端（本地联调通过），`mvn test` 315 项通过（含 ArchUnit），两端 `build` 通过，Playwright UI 冒烟通过（用户端 76 项、零控制台错误）\n- 数据库：Flyway **V1–V15**，33 张表，按模块前缀 `sys_` / `cms_` / `stat_` / `quota_` / `ingest_` / `storage_settings`\n- 管理端 12 项菜单（工作台、图片库、分类、标签、命名词库、首页主视觉、图源、采集任务、校验组件、用户、角色、存储）；用户端含首页、探索、灯箱、收藏、登录注册与幻映秀场 17 幕\n- 安卓端（`apps/mobile`，Flutter 3.50）：Android MVP 已落地——瀑布流与分类/小类筛选、分类页、搜索、详情与全屏查看器、收藏、登录注册、游客态、保存相册、设壁纸；个人中心头像、设置页（跟随系统 / 亮色 / 暗色、纯色 / 渐变 / 图片背景、悬浮导航、缓存清理、服务端地址、应用内检查更新）；默认全屏悬浮毛玻璃导航；`flutter analyze` 零问题、`flutter test` 23 项通过、0.1.3+4 Debug APK 已发布更新清单并真机验证\n- 端口与局域网入口：后端 `17080`、管理端 dev `17000`、用户端 dev `17001`；统一走 nginx 80 端口按项目前缀映射 `/wallora/` → `17080`（备用网关 `17088`，见 [移动端联调指南](./docs/development/mobile-debugging.md)）\n- 详细状态与未完成项见 [文档中心「当前状态」](./docs/README.md#当前状态2026-12-21)\n\n## 合规底线\n\n- 内容源仅限 CC0 / 公有领域、自有 AI 生成、UGC（带授权）、商业采购授权\n- **不接入** Unsplash / Pexels / Pixabay 做壁纸再分发；管理端可将其配为受限图源（`redistributable=false`，入库即 `PRIVATE`，不进入公开分发）\n- 每张图入库必须留许可快照与 `provenance`\n\n## 分类与参考资料\n\n- 分类树（9 类目 · 41 分类）与标签词表（102 个）：[`docs/product/categories.md`](./docs/product/categories.md)\n- 素材来源与参考站点：[`docs/product/reference-sites.md`](./docs/product/reference-sites.md)\n",
+      "_source": ".liora"
     }
   ]
 }

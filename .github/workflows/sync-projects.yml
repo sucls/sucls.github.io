@@ -25,7 +25,7 @@ jobs:
           GH_USER: sucls
           EXCLUDE: sucls.github.io
           # 只展示白名单中的项目；留空则展示全部（排除 EXCLUDE）
-          WHITELIST: data-manager,web-manager,portico
+          WHITELIST: data-manager,web-manager,portico,wallora
         run: |
           python3 << 'PYEOF'
           import json, os, re, urllib.request, base64

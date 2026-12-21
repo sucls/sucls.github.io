@@ -441,15 +441,19 @@
       updateActiveNav();
     });
 
-    // 主题切换
+    // 主题切换（兼容旧版 localStorage 键，切换时同步粒子背景）
     const themeToggle = $('#theme-toggle');
-    const savedTheme = localStorage.getItem('cycads-theme');
-    if (savedTheme === 'light') document.body.classList.add('light-mode');
-    themeToggle.addEventListener('click', () => {
-      document.body.classList.toggle('light-mode');
-      const isLight = document.body.classList.contains('light-mode');
-      localStorage.setItem('cycads-theme', isLight ? 'light' : 'dark');
+    const themeParam = new URLSearchParams(window.location.search).get('theme');
+    const themeOverride = themeParam === 'light' || themeParam === 'dark' ? themeParam : null;
+    const savedTheme = themeOverride || localStorage.getItem('liora-theme') || localStorage.getItem('cycads-theme');
+    const applyTheme = (isLight) => {
+      document.body.classList.toggle('light-mode', isLight);
+      localStorage.setItem('liora-theme', isLight ? 'light' : 'dark');
       if (window.updateThemeColors) window.updateThemeColors(isLight);
+    };
+    applyTheme(savedTheme === 'light');
+    themeToggle.addEventListener('click', () => {
+      applyTheme(!document.body.classList.contains('light-mode'));
     });
 
     // 鼠标光晕
